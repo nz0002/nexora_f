@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nexora - Premium SaaS OS</title>
+    
+    <script>
+        if(localStorage.getItem('cf_theme') === 'light') document.documentElement.classList.remove('dark');
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Sora', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+                    colors: {
+                        base: {
+                            bg: 'var(--color-bg)',
+                            card: 'var(--color-card)',
+                            border: 'var(--color-border)',
+                            hover: 'var(--color-hover)',
+                        },
+                        text: { main: 'var(--color-text-main)', soft: 'var(--color-text-soft)', muted: 'var(--color-text-muted)' },
+                        brand: { 50: '#eef2ff', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5' },
+                        accent: { 400: '#a855f7', 500: '#8b5cf6', 600: '#7c3aed' }
+                    },
+                    boxShadow: {
+                        'soft': 'var(--shadow-soft)',
+                        'float': 'var(--shadow-float)',
+                        'neon': 'var(--shadow-neon)'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            color-scheme: light;
+            --color-bg: #f8fafc;
+            --color-card: #ffffff;
+            --color-border: #e2e8f0;
+            --color-hover: #f1f5f9;
+            --color-text-main: #0f172a;
+            --color-text-soft: #334155;
+            --color-text-muted: #64748b;
+            --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-float: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            --shadow-neon: 0 0 15px rgba(99, 102, 241, 0.2);
+        }
+        .dark {
+            color-scheme: dark;
+            --color-bg: #020617;
+            --color-card: #0f172a;
+            --color-border: #1e293b;
+            --color-hover: #2dd4bf10;
+            --color-text-main: #f8fafc;
+            --color-text-soft: #cbd5e1;
+            --color-text-muted: #94a3b8;
+            --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-float: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            --shadow-neon: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+
+        body { font-family: 'Sora', sans-serif; background-color: var(--color-bg); color: var(--color-text-main); transition: background-color 0.3s, color 0.3s; }
+        .bg-pattern { background-image: radial-gradient(var(--color-border) 1px, transparent 1px); background-size: 24px 24px; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+
+        .view-section { display: none; opacity: 0; transition: opacity 0.3s ease; }
+        .view-section.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out forwards; }
+        
+        @keyframes slideUp { from { transform: translateY(15px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes pulse-ring { 0% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); } 100% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); } }
+
+        .btn-gradient { background: linear-gradient(135deg, #6366f1, #8b5cf6); transition: all 0.3s ease; }
+        .btn-gradient:hover { background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: var(--shadow-neon); transform: translateY(-1px); }
+        
+        input, select, textarea { background-color: var(--color-bg); color: var(--color-text-main); border: 1px solid var(--color-border); transition: all 0.2s; }
+        input:focus, select:focus, textarea:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); outline: none; }
+        
+        .glass-header { background: rgba(var(--color-bg), 0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-border); }
+
+        #toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; }
+        .toast { padding: 1rem 1.25rem; border-radius: 0.75rem; background: var(--color-card); color: var(--color-text-main); box-shadow: var(--shadow-float); border: 1px solid var(--color-border); animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        .ping { animation: pulse-ring 2s infinite; }
+
+        /* PRINT CONFIGURATION */
+        @media screen {
+            #print-area { display: none; }
+        }
+        @media print {
+            body { background-color: white !important; }
+            #toast-container, #mobile-backdrop, #onboarding-widget, #modal-upgrade, #auth-layout, #app-layout, #modal-client, #modal-wa { display: none !important; }
+            #print-area { display: block !important; position: static !important; width: 100% !important; margin: 0 !important; padding: 15mm !important; }
+            #print-area * { color: black !important; border-color: #ccc !important; }
+        }
+    </style>
+</head>
+<body class="antialiased h-screen flex flex-col overflow-hidden text-sm md:text-base selection:bg-brand-500/30">
+
+    <div id="toast-container"></div>
+    <div id="mobile-backdrop" onclick="UI.toggleMobileMenu()" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden backdrop-blur-sm transition-opacity"></div>
+
+    <!-- ONBOARDING -->
+    <div id="onboarding-widget" class="fixed bottom-6 left-6 z-50 bg-base-card border border-base-border rounded-2xl shadow-float p-5 w-80 hidden">
+        <div class="flex justify-between items-start mb-3">
+            <h4 class="font-bold text-lg flex items-center gap-2"><i data-lucide="rocket" class="text-brand-500 w-5 h-5"></i> Primeros pasos</h4>
+            <button onclick="UI.dismissOnboarding()" class="text-text-muted hover:text-text-main"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="space-y-3 mt-4">
+            <div id="ob-step-1" class="flex items-center gap-3 text-text-soft"><div class="w-6 h-6 rounded-full border-2 border-brand-500 text-brand-500 flex items-center justify-center text-xs font-bold">1</div> <span>Crea tu primer cliente</span></div>
+            <div id="ob-step-2" class="flex items-center gap-3 text-text-muted"><div class="w-6 h-6 rounded-full border-2 border-base-border flex items-center justify-center text-xs font-bold">2</div> <span>Genera un presupuesto</span></div>
+        </div>
+    </div>
+
+    <!-- UPGRADE MODAL -->
+    <div id="modal-upgrade" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-base-card border border-base-border rounded-3xl shadow-float w-full max-w-md p-8 text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-brand-500 to-accent-500"></div>
+            <div class="mx-auto w-16 h-16 bg-brand-500/10 text-brand-500 rounded-full flex items-center justify-center mb-6"><i data-lucide="lock" class="w-8 h-8"></i></div>
+            <h3 class="text-2xl font-bold mb-2">Función Premium</h3>
+            <p class="text-text-muted mb-6" id="upgrade-msg">Tu plan actual no incluye esta funcionalidad. Actualiza para desbloquear todo el potencial.</p>
+            <button onclick="Router.navigate('billing'); UI.closeModal('modal-upgrade')" class="w-full btn-gradient text-white font-bold py-3.5 rounded-xl mb-3">Ver Planes y Precios</button>
+            <button onclick="UI.closeModal('modal-upgrade')" class="w-full text-text-muted font-bold py-3 hover:bg-base-hover rounded-xl transition-colors">Volver</button>
+        </div>
+    </div>
+
+    <!-- AUTHENTICATION -->
+    <div id="auth-layout" class="h-full flex flex-col items-center justify-center p-4 bg-pattern relative">
+        <div class="absolute top-6 right-6">
+            <button onclick="UI.toggleTheme()" class="p-2.5 rounded-full bg-base-card border border-base-border text-text-muted hover:text-text-main shadow-soft"><i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i><i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i></button>
+        </div>
+        
+        <div id="view-login" class="view-section active w-full max-w-md bg-base-card/80 backdrop-blur-xl border border-base-border rounded-3xl p-8 shadow-float">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 shadow-neon mb-4"><i data-lucide="layers" class="text-white w-8 h-8"></i></div>
+                <h1 class="text-4xl font-bold tracking-tight">Nexora</h1>
+                <p class="text-brand-500 font-bold mt-2 text-sm uppercase tracking-widest">Premium Business OS</p>
+            </div>
+            <form id="form-login" class="space-y-4">
+                <div><label class="block text-sm font-bold text-text-soft mb-1.5">Email corporativo</label><input type="email" id="login-email" required class="w-full rounded-xl px-4 py-3.5"></div>
+                <div><label class="block text-sm font-bold text-text-soft mb-1.5">Contraseña</label><input type="password" id="login-password" required class="w-full rounded-xl px-4 py-3.5"></div>
+                <div class="flex items-center gap-2 mt-4"><input type="checkbox" id="login-persist" class="w-4 h-4 accent-brand-500 rounded cursor-pointer"><label for="login-persist" class="text-sm text-text-muted cursor-pointer font-medium">Mantener sesión iniciada</label></div>
+                <button type="submit" class="w-full btn-gradient text-white font-bold text-lg rounded-xl py-3.5 mt-6 shadow-neon">Iniciar Sesión</button>
+            </form>
+            <p class="mt-8 text-center text-text-muted text-sm">¿No tienes cuenta? <a href="#" onclick="UI.switchAuth('register')" class="text-brand-500 font-bold hover:underline">Comenzar prueba gratis</a></p>
+        </div>
+
+        <div id="view-register" class="view-section w-full max-w-lg bg-base-card/80 backdrop-blur-xl border border-base-border rounded-3xl p-6 shadow-float overflow-y-auto max-h-[90vh]">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold tracking-tight text-brand-500">Nexora</h2>
+                <h3 class="text-xl font-bold mt-2">Crea tu Workspace</h3>
+                <p class="text-text-muted mt-1 text-sm">El primer usuario será el <b>Admin Global</b>.</p>
+            </div>
+            <form id="form-register" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2"><label class="block text-xs font-bold text-text-soft mb-1">Empresa</label><input type="text" id="reg-company" required class="w-full rounded-xl px-4 py-3"></div>
+                    <div><label class="block text-xs font-bold text-text-soft mb-1">Nombre Completo</label><input type="text" id="reg-name" required class="w-full rounded-xl px-4 py-3"></div>
+                    <div><label class="block text-xs font-bold text-text-soft mb-1">Teléfono</label><input type="tel" id="reg-phone" class="w-full rounded-xl px-4 py-3"></div>
+                    <div class="md:col-span-2"><label class="block text-xs font-bold text-text-soft mb-1">Email Profesional</label><input type="email" id="reg-email" required class="w-full rounded-xl px-4 py-3"></div>
+                    <div class="md:col-span-2"><label class="block text-xs font-bold text-text-soft mb-1">Contraseña segura</label><input type="password" id="reg-pwd" required minlength="6" class="w-full rounded-xl px-4 py-3"></div>
+                </div>
+                <button type="submit" class="w-full btn-gradient text-white font-bold text-lg rounded-xl py-3.5 mt-4 shadow-neon">Empezar ahora</button>
+            </form>
+            <p class="mt-6 text-center text-text-muted text-sm">¿Ya tienes cuenta? <a href="#" onclick="UI.switchAuth('login')" class="text-brand-500 font-bold hover:underline">Inicia sesión</a></p>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app-layout" class="hidden h-full flex flex-col md:flex-row w-full bg-base-bg">
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed md:static inset-y-0 left-0 transform -translate-x-full md:translate-x-0 transition-transform duration-300 z-40 w-72 bg-base-card border-r border-base-border flex flex-col h-full shadow-float md:shadow-none">
+            <div class="p-6 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-br from-brand-500 to-accent-500 p-2 rounded-lg shadow-neon"><i data-lucide="layers" class="text-white w-6 h-6"></i></div>
+                    <span class="font-bold text-xl tracking-tight">Nexora</span>
+                </div>
+                <button onclick="UI.toggleMobileMenu()" class="md:hidden text-text-muted p-2"><i data-lucide="x"></i></button>
+            </div>
+
+            <div class="px-5 pb-6">
+                <div class="bg-base-bg rounded-xl p-3 border border-base-border flex items-center gap-3 cursor-pointer hover:border-brand-500 transition-colors" onclick="Router.navigate('settings')">
+                    <div class="w-10 h-10 min-w-[40px] rounded-lg bg-brand-500/10 text-brand-500 font-bold flex items-center justify-center overflow-hidden" id="sb-avatar">N</div>
+                    <div class="flex-1 overflow-hidden">
+                        <p class="text-sm font-bold truncate" id="sb-workspace">Workspace</p>
+                        <p class="text-xs text-text-muted font-medium truncate" id="sb-plan">Plan Starter</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="flex-1 px-4 overflow-y-auto custom-scrollbar space-y-1">
+                <div id="superadmin-menu" class="hidden mb-6">
+                    <p class="px-3 text-[10px] font-bold text-red-500 uppercase tracking-widest mb-2 mt-2">Admin del Sistema</p>
+                    <button onclick="Router.navigate('superadmin')" data-nav="superadmin" class="nav-btn w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-red-500 hover:bg-red-500/10 font-bold transition-colors"><i data-lucide="shield" class="w-5 h-5"></i> Dashboard Global</button>
+                </div>
+
+                <div id="app-menu">
+                    <p class="px-3 text-[10px] font-bold text-text-muted uppercase tracking-widest mb-2 mt-2">Productividad</p>
+                    <button onclick="Router.navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-text-muted hover:bg-base-hover hover:text-text-main font-medium transition-colors"><i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard ROI</button>
+                    <button onclick="Router.navigate('clients')" data-nav="clients" class="nav-btn w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-text-muted hover:bg-base-hover hover:text-text-main font-medium transition-colors"><i data-lucide="users" class="w-5 h-5"></i> Smart CRM</button>
+                    <button onclick="Router.navigate('calendar')" data-nav="calendar" class="nav-btn w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-text-muted hover:bg-base-hover hover:text-text-main font-medium transition-colors"><i data-lucide="calendar-check" class="w-5 h-5"></i> Agenda Pro</button>
+                    
+                    <p class="px-3 text-[10px] font-bold text-text-muted uppercase tracking-widest mb-2 mt-6">Gestión</p>
+                    <button onclick="Router.navigate('documents')" data-nav="documents" class="nav-btn w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-text-muted hover:bg-base-hover hover:text-text-main font-medium transition-colors"><i data-lucide="folder-open" class="w-5 h-5"></i> Docs & Facturas</button>
+                    <button onclick="Router.navigate('analytics')" data-nav="analytics" class="nav-btn w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-text-muted hover:bg-base-hover hover:text-text-main font-medium transition-colors"><i data-lucide="bar-chart-3" class="w-5 h-5"></i> Analítica Avanzada</button>
+                    
+                    <p class="px-3 text-[10px] font-bold text-text-muted uppercase tracking-widest mb-2 mt-6">SaaS & IA</p>
+                    <button onclick="Router.navigate('automations')" data-nav="automations" class="nav-btn w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-text-muted hover:bg-base-hover hover:text-text-main font-medium transition-colors">
+                        <i data-lucide="bot" class="w-5 h-5"></i> Autopilot IA <span class="ml-auto bg-accent-500/10 text-accent-500 text-[10px] px-2 py-0.5 rounded-md font-bold uppercase">Pro</span>
+                    </button>
+                </div>
+                
+                <div id="admin-menu" class="hidden">
+                    <p class="px-3 text-[10px] font-bold text-text-muted uppercase tracking-widest mb-2 mt-6">Administración</p>
+                    <button onclick="Router.navigate('team')" data-nav="team" class="nav-btn w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-text-muted hover:bg-base-hover hover:text-text-main font-medium transition-colors"><i data-lucide="shield-check" class="w-5 h-5"></i> Permisos & Equipo</button>
+                    <button id="nav-billing" onclick="Router.navigate('billing')" data-nav="billing" class="nav-btn w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-text-muted hover:bg-base-hover hover:text-text-main font-medium transition-colors"><i data-lucide="credit-card" class="w-5 h-5"></i> Facturación SaaS</button>
+                    <button onclick="Router.navigate('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-text-muted hover:bg-base-hover hover:text-text-main font-medium transition-colors"><i data-lucide="settings" class="w-5 h-5"></i> Configuración</button>
+                </div>
+            </nav>
+
+            <div class="p-4 border-t border-base-border space-y-2">
+                <button onclick="UI.openModal('modal-privacy')" class="w-full flex items-center justify-center gap-3 px-3 py-2 rounded-lg text-text-muted hover:bg-base-hover font-bold text-xs transition-colors"><i data-lucide="shield" class="w-4 h-4"></i> Política de Privacidad</button>
+                <button onclick="ApiService.auth.logout()" class="w-full flex items-center justify-center gap-3 px-3 py-3 md:py-2 rounded-lg text-red-500 hover:bg-red-500/10 font-bold transition-colors"><i data-lucide="log-out" class="w-5 h-5"></i> Cerrar Sesión</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col h-full relative overflow-hidden bg-pattern w-full">
+            <!-- Header -->
+            <header class="glass-header z-20 px-4 md:px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <button onclick="UI.toggleMobileMenu()" class="md:hidden text-text-muted p-2 rounded-lg hover:bg-base-hover"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                    <h2 class="text-xl md:text-2xl font-bold tracking-tight truncate" id="header-title">Dashboard</h2>
+                </div>
+                <div class="flex items-center gap-2 md:gap-4">
+                    <button onclick="UI.toggleTheme()" class="p-2 text-text-muted hover:text-text-main transition-colors rounded-full bg-base-card border border-base-border shadow-soft"><i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i><i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i></button>
+                    
+                    <div class="relative">
+                        <button onclick="UI.toggleNotifications()" class="relative p-2 rounded-full bg-base-card border border-base-border shadow-soft text-text-muted hover:text-brand-500 transition-colors">
+                            <i data-lucide="bell" class="w-5 h-5"></i>
+                            <span id="notif-badge" class="absolute top-0 right-0 w-3 h-3 bg-red-500 border-2 border-base-bg rounded-full hidden"></span>
+                            <span id="notif-ping" class="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-full ping hidden"></span>
+                        </button>
+                        <div id="notif-dropdown" class="absolute right-0 mt-3 w-80 md:w-96 bg-base-card border border-base-border rounded-2xl shadow-float hidden flex-col z-50 overflow-hidden">
+                            <div class="p-4 border-b border-base-border flex justify-between items-center bg-base-bg/50"><h4 class="font-bold">Notificaciones</h4><span class="text-xs text-brand-500 font-bold bg-brand-500/10 px-2 py-1 rounded">Sistema IA</span></div>
+                            <div id="notif-list" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 custom-scrollbar w-full" id="main-views">
+                
+                <!-- SUPERADMIN -->
+                <div id="view-superadmin" class="view-section space-y-6">
+                    <div class="bg-gradient-to-r from-red-500/10 to-orange-500/10 border border-red-500/20 p-5 md:p-6 rounded-2xl">
+                        <h3 class="text-lg md:text-xl font-bold text-red-500 flex items-center gap-2"><i data-lucide="shield-alert"></i> Admin Global</h3>
+                        <p class="text-sm text-text-soft mt-1">Visión general privada del sistema. Cero restricciones.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-base-card border border-base-border p-5 rounded-2xl shadow-soft"><p class="text-xs font-bold text-text-muted uppercase">Empresas Registradas</p><h3 class="text-2xl font-bold font-mono mt-1" id="sa-kpi-ws">0</h3></div>
+                        <div class="bg-base-card border border-base-border p-5 rounded-2xl shadow-soft"><p class="text-xs font-bold text-text-muted uppercase">Usuarios Totales</p><h3 class="text-2xl font-bold font-mono mt-1" id="sa-kpi-us">0</h3></div>
+                        <div class="bg-base-card border border-base-border p-5 rounded-2xl shadow-soft"><p class="text-xs font-bold text-text-muted uppercase">Volumen SaaS</p><h3 class="text-2xl font-bold font-mono mt-1 text-emerald-500" id="sa-kpi-vol">0 €</h3></div>
+                    </div>
+                    <div class="bg-base-card border border-base-border rounded-2xl shadow-soft mb-6">
+                        <div class="p-4 border-b border-base-border flex justify-between items-center"><h4 class="font-bold text-amber-500 flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4"></i> Solicitudes de Plan</h4></div>
+                        <div class="overflow-x-auto w-full"><table class="w-full text-left text-sm min-w-[600px]"><thead class="bg-base-bg border-b border-base-border"><tr class="text-text-muted uppercase text-[11px] font-bold"><th class="p-4">Empresa</th><th class="p-4 text-center">Plan Solicitado</th><th class="p-4 text-center">Estado</th><th class="p-4 text-right">Acciones</th></tr></thead><tbody id="table-sa-requests" class="divide-y divide-base-border"></tbody></table></div>
+                    </div>
+                    <div class="bg-base-card border border-base-border rounded-2xl shadow-soft">
+                        <div class="p-4 border-b border-base-border"><h4 class="font-bold">Directorio de Empresas</h4></div>
+                        <div class="overflow-x-auto w-full"><table class="w-full text-left text-sm min-w-[600px]"><thead class="bg-base-bg border-b border-base-border"><tr class="text-text-muted uppercase text-[11px] font-bold"><th class="p-4">Workspace</th><th class="p-4 text-center">Plan</th><th class="p-4 text-center">Users</th><th class="p-4 text-center">Clientes</th><th class="p-4 text-right">Facturación</th></tr></thead><tbody id="table-sa-workspaces" class="divide-y divide-base-border"></tbody></table></div>
+                    </div>
+                </div>
+
+                <!-- DASHBOARD -->
+                <div id="view-dashboard" class="view-section space-y-6">
+                    <!-- ROI Panel -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-gradient-to-br from-brand-500 to-accent-500 text-white p-5 md:p-6 rounded-2xl shadow-neon relative overflow-hidden">
+                            <i data-lucide="trending-up" class="absolute -right-4 -bottom-4 w-32 h-32 text-white/10"></i>
+                            <h4 class="text-white/80 text-sm font-bold uppercase mb-2 relative z-10">Valor Generado (Año)</h4>
+                            <p class="text-3xl font-mono font-bold relative z-10" id="kpi-roi-money">0 €</p>
+                        </div>
+                        <div class="bg-base-card border border-base-border p-5 md:p-6 rounded-2xl shadow-soft flex flex-col justify-center">
+                            <h4 class="text-text-muted text-sm font-bold uppercase mb-2">Horas Ahorradas con IA</h4>
+                            <p class="text-3xl font-mono font-bold text-brand-500" id="kpi-roi-hours">0 h</p>
+                        </div>
+                        <div class="bg-base-card border border-base-border p-5 md:p-6 rounded-2xl shadow-soft flex flex-col justify-center">
+                            <h4 class="text-text-muted text-sm font-bold uppercase mb-2">Recuperación (Autom.)</h4>
+                            <p class="text-3xl font-mono font-bold text-emerald-500" id="kpi-roi-clients">0%</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-base-card border border-base-border p-4 rounded-xl"><p class="text-text-muted text-xs font-bold uppercase">Mes Actual</p><h3 class="text-xl font-bold font-mono text-emerald-500" id="kpi-income">0 €</h3></div>
+                        <div class="bg-base-card border border-base-border p-4 rounded-xl"><p class="text-text-muted text-xs font-bold uppercase">Tasa Conversión</p><h3 class="text-xl font-bold font-mono" id="kpi-conversion">0%</h3><div class="w-full bg-base-bg h-1.5 rounded-full mt-2"><div id="kpi-conv-bar" class="bg-brand-500 h-full w-0"></div></div></div>
+                        <div class="bg-base-card border border-base-border p-4 rounded-xl"><p class="text-text-muted text-xs font-bold uppercase">Operaciones (W/L)</p><h3 class="text-xl font-bold font-mono" id="kpi-winloss">0 / 0</h3></div>
+                        <div class="bg-base-card border border-base-border p-4 rounded-xl"><p class="text-text-muted text-xs font-bold uppercase">Pendiente Cobro</p><h3 class="text-xl font-bold font-mono text-amber-500" id="kpi-pending">0 €</h3></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-base-card border border-base-border p-5 md:p-6 rounded-2xl shadow-soft overflow-hidden">
+                            <h3 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="bar-chart-2" class="text-brand-500"></i> Ingresos en Tiempo Real</h3>
+                            <div class="h-64 md:h-80 w-full relative"><canvas id="dashChart"></canvas></div>
+                        </div>
+                        <div class="bg-base-card border border-base-border p-5 md:p-6 rounded-2xl shadow-soft flex flex-col overflow-hidden">
+                            <h3 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="activity" class="text-accent-500"></i> Actividad Reciente</h3>
+                            <div id="dash-activity" class="flex-1 space-y-3 overflow-y-auto pr-1 custom-scrollbar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ANALYTICS -->
+                <div id="view-analytics" class="view-section space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-base-card p-4 rounded-2xl border border-base-border shadow-soft">
+                        <h3 class="font-bold text-xl flex items-center gap-2"><i data-lucide="pie-chart" class="text-brand-500"></i> Analítica Avanzada</h3>
+                        <button onclick="UI.toast('Analítica descargada')" class="w-full sm:w-auto btn-gradient text-white px-5 py-2.5 rounded-lg font-bold text-sm shadow-neon flex items-center justify-center gap-2"><i data-lucide="download" class="w-4 h-4"></i> Exportar Informe</button>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-base-card border border-base-border p-5 md:p-6 rounded-2xl shadow-soft">
+                            <h4 class="font-bold text-lg mb-4 flex items-center gap-2"><i data-lucide="target" class="text-emerald-500"></i> Métricas de Crecimiento</h4>
+                            <div class="space-y-3" id="analytics-metrics"></div>
+                        </div>
+                        <div class="bg-base-card border border-base-border p-5 md:p-6 rounded-2xl shadow-soft">
+                            <h4 class="font-bold text-lg mb-4 flex items-center gap-2"><i data-lucide="users" class="text-blue-500"></i> Embudo de Clientes</h4>
+                            <div class="h-48 w-full relative"><canvas id="funnelChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CLIENTS (SMART CRM) -->
+                <div id="view-clients" class="view-section space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-base-card p-4 rounded-2xl border border-base-border shadow-soft">
+                        <div class="relative w-full sm:w-72">
+                            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted"></i>
+                            <input type="text" id="search-clients" placeholder="Buscar cliente, tag o email..." class="w-full pl-9 pr-4 py-2.5 rounded-lg text-sm bg-base-bg focus:ring-2 ring-brand-500/50">
+                        </div>
+                        <button onclick="Modules.Clients.openModal()" class="w-full sm:w-auto btn-gradient text-white px-5 py-2.5 rounded-lg font-bold text-sm flex items-center justify-center gap-2 shadow-neon btn-restricted"><i data-lucide="user-plus" class="w-4 h-4"></i> Nuevo Lead</button>
+                    </div>
+                    <div class="bg-base-card border border-base-border rounded-2xl shadow-soft overflow-hidden">
+                        <div class="overflow-x-auto w-full">
+                            <table class="w-full text-left text-sm min-w-[700px]">
+                                <thead class="bg-base-bg border-b border-base-border"><tr class="text-text-muted uppercase text-[11px] font-bold"><th class="p-4">Contacto / Empresa</th><th class="p-4">Contacto Email</th><th class="p-4 text-center">Estado del Lead</th><th class="p-4 text-right">Interacción</th></tr></thead>
+                                <tbody id="table-clients" class="divide-y divide-base-border"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DOCUMENTS CENTER -->
+                <div id="view-documents" class="view-section space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-base-card p-4 rounded-2xl border border-base-border shadow-soft">
+                        <select id="filter-quotes" class="w-full sm:w-auto px-4 py-2.5 rounded-lg text-sm bg-base-bg font-bold cursor-pointer border border-base-border"><option value="All">Todos los documentos</option><option value="Pendiente">Pendientes de Cobro</option><option value="Cobrado">Pagados</option></select>
+                        <button onclick="Modules.Quotes.openEditor()" class="w-full sm:w-auto btn-gradient text-white px-5 py-2.5 rounded-lg font-bold text-sm flex items-center justify-center gap-2 shadow-neon btn-restricted"><i data-lucide="file-plus" class="w-4 h-4"></i> Crear Documento</button>
+                    </div>
+                    <div class="bg-base-card border border-base-border rounded-2xl shadow-soft overflow-hidden">
+                        <div class="overflow-x-auto w-full">
+                            <table class="w-full text-left text-sm min-w-[700px]">
+                                <thead class="bg-base-bg border-b border-base-border"><tr class="text-text-muted uppercase text-[11px] font-bold"><th class="p-4">Documento</th><th class="p-4">Cliente / Entidad</th><th class="p-4 text-center">Vencimiento</th><th class="p-4 text-right">Total</th><th class="p-4 text-center">Estado</th><th class="p-4 text-right">Acciones</th></tr></thead>
+                                <tbody id="table-quotes" class="divide-y divide-base-border"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QUOTE EDITOR -->
+                <div id="view-quote-editor" class="view-section pb-10">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4">
+                        <button onclick="Router.navigate('documents')" class="text-text-muted hover:text-text-main font-bold flex items-center gap-2 p-2"><i data-lucide="arrow-left" class="w-4 h-4"></i> Volver</button>
+                        <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                            <button onclick="Modules.Quotes.printInvoice()" class="flex-1 md:flex-none bg-base-card border border-base-border px-4 py-2.5 rounded-lg font-bold text-sm shadow-soft hover:bg-base-hover flex items-center justify-center gap-2"><i data-lucide="printer" class="w-4 h-4"></i> Imprimir</button>
+                            <button onclick="Modules.Quotes.generatePDF()" class="flex-1 md:flex-none bg-base-card border border-base-border px-4 py-2.5 rounded-lg font-bold text-sm shadow-soft hover:bg-base-hover flex items-center justify-center gap-2 text-brand-500"><i data-lucide="download" class="w-4 h-4"></i> PDF</button>
+                            <button onclick="Modules.Quotes.save()" class="flex-1 md:flex-none btn-gradient text-white px-5 py-2.5 rounded-lg font-bold text-sm shadow-neon flex items-center justify-center gap-2 btn-restricted"><i data-lucide="save" class="w-4 h-4"></i> Guardar</button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-base-card border border-base-border rounded-3xl p-5 md:p-8 shadow-soft">
+                        <input type="hidden" id="qe-id">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-8">
+                            <div><label class="block text-xs font-bold text-text-muted mb-1">Nº Registro</label><input type="text" id="qe-num" readonly class="w-full rounded-lg p-3 font-mono bg-base-bg text-brand-500 font-bold border-none focus:ring-0"></div>
+                            <div><label class="block text-xs font-bold text-text-muted mb-1">Cliente Vinculado</label><select id="qe-client" class="w-full rounded-lg p-3 font-bold bg-base-bg cursor-pointer"></select></div>
+                            <div><label class="block text-xs font-bold text-text-muted mb-1">Fecha Emisión</label><input type="date" id="qe-date" class="w-full rounded-lg p-3 bg-base-bg"></div>
+                            <div><label class="block text-xs font-bold text-text-muted mb-1">Vencimiento</label><input type="date" id="qe-due" class="w-full rounded-lg p-3 bg-base-bg"></div>
+                            <div class="md:col-span-2"><label class="block text-xs font-bold text-text-muted mb-1">Estado Operación</label><select id="qe-status" class="w-full rounded-lg p-3 font-bold bg-base-bg"><option value="Pendiente">Pendiente (Enviado)</option><option value="Aprobado">Aprobado (Aceptado)</option><option value="Cobrado">Cobrado (Completado)</option><option value="Rechazado">Rechazado</option></select></div>
+                        </div>
+                        <div class="mb-8">
+                            <h4 class="font-bold mb-3 text-sm">Líneas de servicio / producto</h4>
+                            <div class="bg-base-bg border border-base-border rounded-xl overflow-hidden">
+                                <div class="overflow-x-auto w-full"><table class="w-full text-left text-sm min-w-[500px]"><thead class="bg-base-card border-b border-base-border"><tr class="text-[11px] text-text-muted uppercase"><th class="p-3 w-1/2">Descripción</th><th class="p-3 text-center">Cant.</th><th class="p-3 text-right">Precio Ud.</th><th class="p-3 text-center"><i data-lucide="trash" class="w-4 h-4 inline"></i></th></tr></thead><tbody id="qe-lines" class="divide-y divide-base-border"></tbody></table></div>
+                            </div>
+                            <button onclick="Modules.Quotes.addLine()" class="text-brand-500 font-bold text-sm mt-4 flex items-center gap-1 hover:text-brand-600 p-2 btn-restricted"><i data-lucide="plus" class="w-4 h-4"></i> Añadir concepto</button>
+                        </div>
+                        <div class="flex flex-col items-end gap-3 font-mono border-t border-base-border pt-6 mt-6">
+                            <div class="flex justify-between w-full md:w-64"><span class="text-text-muted">Subtotal:</span> <span id="qe-subtotal" class="font-bold text-right">0 €</span></div>
+                            <div class="flex justify-between w-full md:w-64 items-center"><span class="text-text-muted">IVA (%):</span> <input type="number" id="qe-tax-rate" value="21" class="w-20 p-2 text-right rounded-lg border border-base-border bg-base-bg" onchange="Modules.Quotes.calcTotals()"></div>
+                            <div class="flex justify-between w-full md:w-64 text-xl md:text-2xl mt-2 pt-4 border-t border-base-border"><span class="font-sans font-bold">Total:</span> <span id="qe-total" class="font-bold text-brand-500 text-right">0 €</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AUTOMATIONS -->
+                <div id="view-automations" class="view-section space-y-6">
+                    <div class="bg-gradient-to-r from-brand-500/10 to-accent-500/10 border border-brand-500/20 p-5 md:p-6 rounded-2xl relative overflow-hidden">
+                        <i data-lucide="cpu" class="absolute -right-4 -top-4 w-32 h-32 text-brand-500/5"></i>
+                        <h3 class="text-xl font-bold text-brand-500 flex items-center gap-2 relative z-10"><i data-lucide="bot"></i> Autopilot IA</h3>
+                        <p class="text-sm text-text-soft mt-1 relative z-10">Automatización inteligente del ciclo de ventas y notificaciones de sistema.</p>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-base-card border border-base-border rounded-2xl p-5 md:p-6 shadow-soft">
+                            <h4 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="zap" class="text-amber-500"></i> Triggers y Reglas Activas</h4>
+                            <div class="space-y-3">
+                                <div class="p-4 rounded-xl border border-base-border bg-base-bg flex justify-between items-center transition-all hover:border-brand-500">
+                                    <div><p class="font-bold text-sm">Alerta de Vencimiento</p><p class="text-xs text-text-muted mt-1">Notificar si la factura vence hoy o pasó la fecha</p></div>
+                                    <input type="checkbox" checked class="accent-brand-500 w-5 h-5 cursor-pointer">
+                                </div>
+                                <div class="p-4 rounded-xl border border-base-border bg-base-bg flex justify-between items-center transition-all hover:border-brand-500">
+                                    <div><p class="font-bold text-sm">Follow-up Automático</p><p class="text-xs text-text-muted mt-1">Notificar lead sin interacción en 48h</p></div>
+                                    <input type="checkbox" checked class="accent-brand-500 w-5 h-5 cursor-pointer">
+                                </div>
+                                <div class="p-4 rounded-xl border border-base-border bg-base-bg flex justify-between items-center opacity-70">
+                                    <div><p class="font-bold text-sm">Mensaje Cumpleaños</p><p class="text-xs text-text-muted mt-1">Felicitar por WhatsApp automáticamente</p></div>
+                                    <input type="checkbox" class="accent-brand-500 w-5 h-5 cursor-not-allowed" disabled>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CALENDAR -->
+                <div id="view-calendar" class="view-section space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-base-card p-4 rounded-2xl border border-base-border shadow-soft">
+                        <h3 class="font-bold text-xl flex items-center gap-2"><i data-lucide="calendar-check" class="text-brand-500"></i> Agenda Pro</h3>
+                        <div class="flex items-center gap-2 md:gap-4 w-full sm:w-auto justify-center">
+                            <button onclick="Modules.Calendar.changeMonth(-1)" class="p-2.5 bg-base-bg hover:bg-base-hover rounded-lg border border-base-border"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+                            <span id="cal-month" class="font-bold w-32 md:w-40 text-center uppercase text-sm"></span>
+                            <button onclick="Modules.Calendar.changeMonth(1)" class="p-2.5 bg-base-bg hover:bg-base-hover rounded-lg border border-base-border"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+                        </div>
+                    </div>
+                    <div class="bg-base-card border border-base-border rounded-2xl shadow-soft p-2 md:p-4">
+                        <div class="grid grid-cols-7 gap-1 md:gap-2 text-center font-bold text-text-muted text-xs md:text-sm mb-2"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div class="text-brand-500">Sáb</div><div class="text-brand-500">Dom</div></div>
+                        <div id="cal-grid" class="grid grid-cols-7 gap-1 md:gap-2"></div>
+                    </div>
+                </div>
+
+                <!-- TEAM -->
+                <div id="view-team" class="view-section space-y-6">
+                    <div class="flex justify-between items-center bg-base-card p-4 rounded-2xl border border-base-border shadow-soft">
+                        <h3 class="font-bold text-xl flex items-center gap-2"><i data-lucide="shield-check"></i> Roles y Permisos</h3>
+                        <button onclick="UI.toast('Simulación: Solo Admin puede invitar')" class="btn-gradient text-white px-4 py-2.5 rounded-lg font-bold text-sm shadow-neon flex items-center gap-2 btn-restricted"><i data-lucide="user-plus" class="w-4 h-4"></i> Invitar Miembro</button>
+                    </div>
+                    <div class="bg-base-card border border-base-border rounded-2xl shadow-soft overflow-hidden">
+                        <div class="overflow-x-auto w-full"><table class="w-full text-left text-sm min-w-[500px]"><thead class="bg-base-bg border-b border-base-border"><tr class="text-text-muted uppercase text-[11px] font-bold"><th class="p-4">Usuario</th><th class="p-4 text-center">Nivel Acceso</th><th class="p-4 text-center">Estado</th><th class="p-4 text-right">Acciones</th></tr></thead><tbody id="table-team" class="divide-y divide-base-border"></tbody></table></div>
+                    </div>
+                </div>
+
+                <!-- BILLING -->
+                <div id="view-billing" class="view-section space-y-6">
+                    <div class="bg-base-card border border-base-border p-5 md:p-6 rounded-2xl shadow-soft">
+                        <p class="text-xs font-bold text-text-muted uppercase tracking-wider mb-1">Tu Suscripción</p>
+                        <h3 class="text-2xl font-bold text-brand-500 flex items-center gap-2 flex-wrap" id="billing-current-plan">Plan <span class="bg-emerald-500/10 text-emerald-500 text-[10px] px-2 py-1 rounded-md uppercase border border-emerald-500/20 shadow-soft">Activo</span></h3>
+                    </div>
+                    <h3 class="font-bold text-xl mt-8 mb-4">Mejora tu Workspace</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-base-card border border-base-border rounded-2xl p-6 hover:border-brand-500 transition-colors cursor-pointer" onclick="Modules.Billing.upgrade('Starter')">
+                            <h4 class="font-bold text-lg">Starter</h4><p class="font-mono text-3xl font-bold mt-2 mb-4">19€<span class="text-sm text-text-muted">/mes</span></p>
+                            <ul class="text-sm space-y-3 mb-6 text-text-soft"><li class="flex gap-2 items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Hasta 5 clientes</li><li class="flex gap-2 items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> 1 Usuario (Owner)</li></ul>
+                        </div>
+                        <div class="bg-base-card border-2 border-brand-500 rounded-2xl p-6 shadow-neon relative cursor-pointer" onclick="Modules.Billing.upgrade('Pro')">
+                            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-500 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase">Recomendado</div>
+                            <h4 class="font-bold text-lg text-brand-500">Pro</h4><p class="font-mono text-3xl font-bold mt-2 mb-4">49€<span class="text-sm text-text-muted">/mes</span></p>
+                            <ul class="text-sm space-y-3 mb-6 text-text-soft"><li class="flex gap-2 items-center"><i data-lucide="check" class="w-4 h-4 text-brand-500"></i> Clientes ilimitados</li><li class="flex gap-2 items-center"><i data-lucide="check" class="w-4 h-4 text-brand-500"></i> Automatizaciones IA</li></ul>
+                        </div>
+                        <div class="bg-base-card border border-base-border rounded-2xl p-6 hover:border-brand-500 transition-colors cursor-pointer" onclick="Modules.Billing.upgrade('Business')">
+                            <h4 class="font-bold text-lg">Business</h4><p class="font-mono text-3xl font-bold mt-2 mb-4">99€<span class="text-sm text-text-muted">/mes</span></p>
+                            <ul class="text-sm space-y-3 mb-6 text-text-soft"><li class="flex gap-2 items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Todo lo de Pro</li><li class="flex gap-2 items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Roles y Multi-usuario</li></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS -->
+                <div id="view-settings" class="view-section space-y-6">
+                    <h3 class="font-bold text-xl md:text-2xl mb-4 flex items-center gap-2"><i data-lucide="settings"></i> Configuración</h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-base-card p-5 md:p-6 rounded-2xl border border-base-border shadow-soft">
+                            <h4 class="font-bold mb-4 text-brand-500">Datos Fiscales</h4>
+                            <div class="space-y-4"><div><label class="block text-sm font-bold text-text-muted mb-1">Nombre Comercial</label><input type="text" id="set-company" class="w-full p-3 rounded-lg bg-base-bg"></div><div><label class="block text-sm font-bold text-text-muted mb-1">CIF / NIF</label><input type="text" id="set-cif" class="w-full p-3 rounded-lg bg-base-bg"></div></div>
+                        </div>
+                        <div class="bg-base-card p-5 md:p-6 rounded-2xl border border-base-border shadow-soft">
+                            <h4 class="font-bold mb-4 text-accent-500">Perfil Personal</h4>
+                            <div class="space-y-4"><div><label class="block text-sm font-bold text-text-muted mb-1">Tu Nombre</label><input type="text" id="set-name" class="w-full p-3 rounded-lg bg-base-bg"></div><div><label class="block text-sm font-bold text-text-muted mb-1">Email</label><input type="email" id="set-email" readonly class="w-full p-3 rounded-lg bg-base-bg opacity-70 cursor-not-allowed"></div></div>
+                        </div>
+                    </div>
+                    <button onclick="Modules.Settings.save()" class="w-full sm:w-auto btn-gradient text-white font-bold px-8 py-3.5 rounded-xl shadow-neon btn-restricted">Guardar Cambios</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Client Form Modal -->
+    <div id="modal-client" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4 transition-opacity">
+        <div class="bg-base-card border border-base-border rounded-2xl shadow-float w-full max-w-lg overflow-hidden slide-in max-h-[90vh] flex flex-col">
+            <div class="p-4 md:p-5 border-b border-base-border flex justify-between items-center"><h3 class="font-bold text-lg text-brand-500 flex items-center gap-2"><i data-lucide="user"></i> Ficha Smart CRM</h3><button onclick="UI.closeModal('modal-client')" class="p-2 hover:bg-base-hover rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div class="p-4 md:p-5 overflow-y-auto custom-scrollbar flex-1">
+                <form id="form-client" class="space-y-4">
+                    <input type="hidden" id="client-id">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="col-span-2"><label class="block text-xs font-bold mb-1 text-text-muted">Estado del Lead</label>
+                            <select id="client-status" class="w-full p-3 rounded-lg bg-base-bg font-bold">
+                                <option value="Nuevo">🔵 Nuevo Lead</option>
+                                <option value="Interesado">🟡 Interesado</option>
+                                <option value="Caliente">🔥 Caliente (Listo)</option>
+                                <option value="Cerrado">🟢 Cerrado (Cliente)</option>
+                                <option value="Perdido">⚫ Perdido</option>
+                            </select>
+                        </div>
+                        <div class="col-span-2"><label class="block text-xs font-bold mb-1 text-text-muted">Empresa / Entidad</label><input type="text" id="client-company" class="w-full p-3 rounded-lg bg-base-bg"></div>
+                        <div class="col-span-2"><label class="block text-xs font-bold mb-1 text-text-muted">Contacto Principal</label><input type="text" id="client-name" required class="w-full p-3 rounded-lg bg-base-bg"></div>
+                        <div><label class="block text-xs font-bold mb-1 text-text-muted">Teléfono Móvil</label><input type="text" id="client-phone" class="w-full p-3 rounded-lg bg-base-bg"></div>
+                        <div><label class="block text-xs font-bold mb-1 text-text-muted">Email Profesional</label><input type="email" id="client-email" class="w-full p-3 rounded-lg bg-base-bg"></div>
+                        <div class="col-span-2"><label class="block text-xs font-bold mb-1 text-text-muted">Notas y Tags Internos</label><textarea id="client-notes" rows="2" class="w-full p-3 rounded-lg bg-base-bg resize-none text-sm" placeholder="Añade tags como #vip o notas rápidas..."></textarea></div>
+                    </div>
+                </form>
+            </div>
+            <div class="p-4 border-t border-base-border bg-base-bg flex justify-end">
+                <button onclick="Modules.Clients.save()" class="w-full md:w-auto btn-gradient text-white px-6 py-3 rounded-xl font-bold text-sm shadow-neon">Guardar Ficha</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp AI Modal -->
+    <div id="modal-wa" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-base-card border border-base-border rounded-2xl shadow-float w-full max-w-md overflow-hidden slide-in">
+            <div class="p-4 border-b border-base-border flex justify-between items-center"><h3 class="font-bold text-lg text-green-500 flex items-center gap-2"><i data-lucide="message-circle"></i> Autopilot Chat AI</h3><button onclick="UI.closeModal('modal-wa')" class="p-2 hover:bg-base-hover rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div class="p-4 md:p-5 space-y-4">
+                <input type="hidden" id="wa-phone">
+                <div>
+                    <label class="block text-xs font-bold mb-2 text-text-muted">Intención Estratégica (IA)</label>
+                    <select id="wa-intent" class="w-full p-3 rounded-lg font-bold bg-base-bg text-sm">
+                        <option value="followup">Seguimiento de interés (Lead)</option>
+                        <option value="reminder">Recordatorio de vencimiento (Cobro)</option>
+                        <option value="close">Estrategia de Cierre (Oferta)</option>
+                    </select>
+                </div>
+                <button onclick="Modules.WhatsApp.generateAI()" class="w-full border-2 border-brand-500 text-brand-500 font-bold p-3 rounded-xl hover:bg-brand-500/10 transition-colors text-sm flex items-center justify-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i> Redactar con Inteligencia Artificial</button>
+                <textarea id="wa-text" rows="5" class="w-full p-3 rounded-lg bg-base-bg text-sm resize-none focus:ring-2 focus:ring-brand-500/50" placeholder="El borrador aparecerá aquí..."></textarea>
+            </div>
+            <div class="p-4 bg-base-bg border-t border-base-border">
+                <button onclick="Modules.WhatsApp.send()" class="w-full bg-green-500 hover:bg-green-600 text-white px-5 py-3 rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-neon"><i data-lucide="send" class="w-4 h-4"></i> Enviar Vía WhatsApp Web</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cookie Banner -->
+    <div id="cookie-banner" class="fixed bottom-0 left-0 right-0 z-[100] bg-base-card border-t border-base-border p-4 md:p-6 shadow-[0_-10px_25px_rgba(0,0,0,0.1)] hidden flex-col md:flex-row items-center justify-between gap-4">
+        <div class="text-sm text-text-soft flex-1">
+            <h4 class="font-bold text-brand-500 mb-1 flex items-center gap-2"><i data-lucide="cookie" class="w-4 h-4"></i> Aviso de Privacidad y Datos Locales</h4>
+            Utilizamos almacenamiento local (localStorage) estrictamente necesario para mantener tu sesión activa y almacenar tus datos de gestión de forma segura en tu propio navegador. No compartimos datos con terceros.
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button onclick="UI.acceptCookies()" class="bg-brand-500 hover:bg-brand-600 text-white font-bold py-2 px-4 rounded-lg text-sm transition-colors shadow-neon">Aceptar y Continuar</button>
+            <button onclick="UI.rejectCookies()" class="bg-base-bg border border-base-border text-text-muted hover:text-text-main font-bold py-2 px-4 rounded-lg text-sm transition-colors">Rechazar</button>
+        </div>
+    </div>
+
+    <!-- Privacy Policy Modal -->
+    <div id="modal-privacy" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-base-card border border-base-border rounded-2xl shadow-float w-full max-w-2xl max-h-[90vh] flex flex-col slide-in">
+            <div class="p-5 border-b border-base-border flex justify-between items-center"><h3 class="font-bold text-lg flex items-center gap-2"><i data-lucide="shield"></i> Política de Privacidad y Datos</h3><button onclick="UI.closeModal('modal-privacy')" class="p-2 hover:bg-base-hover rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div class="p-6 overflow-y-auto custom-scrollbar text-sm text-text-soft space-y-4">
+                <h4 class="font-bold text-brand-500">1. Almacenamiento Local (Local-First)</h4>
+                <p>Nexora SaaS funciona bajo una arquitectura <i>local-first</i>. Todos los datos introducidos (clientes, presupuestos, configuración) se almacenan de forma segura en la memoria interna de su navegador (localStorage). El usuario es el único responsable de la custodia, exportación y copias de seguridad de sus datos.</p>
+                <h4 class="font-bold text-brand-500 mt-4">2. Cookies y Sesiones</h4>
+                <p>El sistema utiliza cookies técnicas y almacenamiento local exclusivamente para: mantener la sesión iniciada, recordar sus preferencias visuales (modo oscuro) y persistir sus datos de trabajo. No utilizamos cookies de rastreo publicitario de terceros.</p>
+                <h4 class="font-bold text-brand-500 mt-4">3. Aislamiento de Datos (Multi-Tenant)</h4>
+                <p>La plataforma asegura un estricto aislamiento entre empresas. Ningún usuario puede acceder a los datos de otro Workspace. El Administrador Global tiene facultades de gestión técnica pero respeta la confidencialidad operativa y no filtra datos entre inquilinos.</p>
+            </div>
+            <div class="p-4 border-t border-base-border flex justify-end">
+                <button onclick="UI.closeModal('modal-privacy')" class="btn-gradient text-white font-bold py-2 px-6 rounded-lg shadow-neon">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINT HTML (HIDDEN ON SCREEN, USED FOR PDF & PRINT) -->
+    <div id="print-area">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; border-bottom: 2px solid #111; padding-bottom: 20px;">
+            <div><h1 style="font-size: 32px; font-weight: 800; color: #111; margin: 0 0 5px 0;" id="pdf-business">Empresa</h1><p style="color: #4b5563; margin: 0; font-size: 14px;" id="pdf-cif">CIF</p></div>
+            <div style="text-align: right;"><h2 style="font-size: 24px; font-weight: 300; color: #9ca3af; text-transform: uppercase; margin: 0 0 10px 0;">FACTURA / PRESUPUESTO</h2><p style="font-weight: 800; font-size: 20px; font-family: monospace; color: #111; margin: 0;" id="pdf-num"></p><p style="margin: 5px 0 0 0; color: #4b5563; font-size: 14px;">Emisión: <span id="pdf-date"></span></p><p style="margin: 5px 0 0 0; color: #4b5563; font-size: 14px;">Vencimiento: <span id="pdf-due"></span></p><p style="margin: 10px 0 0 0; font-weight: bold; font-size: 14px;" id="pdf-status"></p></div>
+        </div>
+        <div style="margin-bottom: 40px; background-color: #f9fafb; padding: 25px; border-radius: 8px; border: 1px solid #e5e7eb;"><h3 style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #9ca3af; margin: 0 0 10px 0;">Facturar a:</h3><p style="font-size: 20px; font-weight: 800; color: #111; margin: 0 0 5px 0;" id="pdf-client"></p></div>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;"><thead style="border-bottom: 2px solid #111; text-align: left; text-transform: uppercase; font-size: 12px;"><tr><th style="padding: 10px;">Concepto</th><th style="padding: 10px; text-align:center;">Cant</th><th style="padding: 10px; text-align:right;">Precio</th><th style="padding: 10px; text-align:right;">Total</th></tr></thead><tbody id="pdf-lines" style="color: #111; font-size: 14px;"></tbody></table>
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 50px;"><div style="width: 50%; min-width: 300px;"><div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e5e7eb;"><span style="color: #4b5563; font-size: 14px;">Subtotal</span><span style="font-family: monospace; font-weight: 600; font-size: 16px; color: #111;" id="pdf-subtotal"></span></div><div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e5e7eb;"><span style="color: #4b5563; font-size: 14px;">Impuestos (IVA)</span><span style="font-family: monospace; font-weight: 600; font-size: 16px; color: #111;" id="pdf-tax"></span></div><div style="display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 2px solid #111; font-size: 20px; font-weight: 800; color: #111;"><span>TOTAL</span><span style="font-family: monospace;" id="pdf-total"></span></div></div></div>
+    </div>
+
+    <script>
+        const CONFIG = { plans: { 'Starter': { maxClients: 5, automations: false, team: false }, 'Pro': { maxClients: -1, automations: true, team: false }, 'Business': { maxClients: -1, automations: true, team: true } } };
+        const AppState = { user: null, workspace: null, data: { clients: [], quotes: [] }, currentQuoteLines: [], notifications: [] };
+        
+        const Utils = {
+            id: () => Math.random().toString(36).substr(2, 9),
+            money: (v) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(v || 0),
+            date: (d) => { if(!d) return ''; return new Date(d).toLocaleDateString('es-ES'); },
+            parseDate: (d) => { if(!d) return new Date(); return new Date(d); }
+        };
+
+        const Roles = {
+            canWrite() { return ['owner', 'manager', 'sales', 'superadmin', 'admin'].includes(AppState.user.role); },
+            canAdmin() { return ['owner', 'manager', 'superadmin', 'admin'].includes(AppState.user.role); },
+            canBilling() { return ['owner', 'superadmin', 'admin'].includes(AppState.user.role); }
+        };
+
+        const Engine = {
+            addNotification(wsId, text, type) {
+                const notifs = JSON.parse(localStorage.getItem('cf_notifications_v2')) || [];
+                notifs.push({ id: Utils.id(), wsId, text, type, date: new Date().toISOString(), read: false });
+                localStorage.setItem('cf_notifications_v2', JSON.stringify(notifs));
+                if(AppState.workspace && AppState.workspace.id === wsId) this.loadNotifications();
+            },
+            loadNotifications() {
+                const wsId = AppState.workspace.id;
+                const notifs = JSON.parse(localStorage.getItem('cf_notifications_v2')) || [];
+                const myNotifs = notifs.filter(n => n.wsId === wsId && !n.read).sort((a,b)=>new Date(b.date)-new Date(a.date));
+                AppState.notifications = myNotifs.slice(0, 10);
+                UI.updateNotifications();
+            },
+            markNotifRead(id) {
+                const notifs = JSON.parse(localStorage.getItem('cf_notifications_v2')) || [];
+                const idx = notifs.findIndex(n => n.id === id);
+                if(idx>=0) { notifs[idx].read = true; localStorage.setItem('cf_notifications_v2', JSON.stringify(notifs)); }
+                this.loadNotifications();
+            },
+            run() {
+                this.loadNotifications();
+                if(AppState.user.role === 'superadmin') return;
+                
+                const today = new Date().toISOString().split('T')[0];
+                let volatile = [];
+                
+                AppState.data.quotes.forEach(q => {
+                    if(q.status === 'Pendiente' && q.dueDate && q.dueDate < today) {
+                        volatile.push({id:'v', icon: 'alert-triangle', text: `Factura ${q.num} VENCIDA`, color: 'text-red-500'});
+                    }
+                });
+                
+                AppState.data.clients.forEach(c => {
+                    if(c.status === 'Nuevo' || c.status === 'Interesado') {
+                        volatile.push({id:'v', icon: 'user-check', text: `Seguimiento de Lead: ${c.name}`, color: 'text-brand-500'});
+                    }
+                });
+
+                const mappedPersisted = AppState.notifications.map(n => ({
+                    id: n.id, 
+                    icon: n.type==='success'?'check-circle':(n.type==='error'?'alert-triangle':'bell'), 
+                    text: n.text, 
+                    color: n.type==='success'?'text-emerald-500':(n.type==='error'?'text-red-500':'text-brand-500')
+                }));
+                
+                AppState.notifications = [...mappedPersisted, ...volatile].slice(0, 10);
+                UI.updateNotifications();
+            }
+        };
+
+        const ApiService = {
+            auth: {
+                async login(email, pwd) {
+                    if(email === 'admin@nexora.com' && pwd === 'admin123') {
+                        const user = { id: 'admin_global', wsId: 'admin_global', name: 'Admin Principal', email, role: 'superadmin' };
+                        const ws = { id: 'admin_global', name: 'Nexora Global Admin', plan: 'Infinito' };
+                        return { user, workspace: ws };
+                    }
+                    
+                    const users = JSON.parse(localStorage.getItem('cf_users')) || [];
+                    const user = users.find(u => u.email === email && u.pwd === pwd);
+                    if(!user) throw new Error("Credenciales inválidas");
+                    
+                    let ws = null;
+                    if(user.role !== 'superadmin') {
+                        ws = JSON.parse(localStorage.getItem('cf_workspaces')).find(w => w.id === user.wsId);
+                    } else { ws = { id: 'admin_global', name: 'Nexora Global Admin', plan: 'Infinito' }; }
+                    return { user, workspace: ws };
+                },
+                async register(data) {
+                    if(data.email === 'admin@nexora.com') throw new Error("Correo reservado para el administrador");
+                    
+                    let users = JSON.parse(localStorage.getItem('cf_users')) || [];
+                    if(users.find(u => u.email === data.email)) throw new Error("Email ya registrado");
+                    
+                    const wsId = Utils.id(); const userId = Utils.id();
+                    const ws = { id: wsId, name: data.company, cif: '', plan: 'Pro', status: 'trial' };
+                    
+                    const role = 'owner';
+                    const user = { id: userId, wsId, name: data.name, email: data.email, pwd: data.pwd, role: role };
+                    
+                    users.push(user); localStorage.setItem('cf_users', JSON.stringify(users));
+                    let wss = JSON.parse(localStorage.getItem('cf_workspaces')) || [];
+                    wss.push(ws); localStorage.setItem('cf_workspaces', JSON.stringify(wss));
+                    localStorage.setItem(`cf_data_${wsId}`, JSON.stringify({clients:[], quotes:[]}));
+                    return { user, workspace: ws };
+                },
+                logout() { localStorage.removeItem('cf_token'); sessionStorage.removeItem('cf_token'); location.reload(); }
+            },
+            data: {
+                async load(wsId) { 
+                    if(wsId === 'admin_global') return {clients:[], quotes:[]};
+                    return JSON.parse(localStorage.getItem(`cf_data_${wsId}`)) || {clients:[], quotes:[]}; 
+                },
+                async save() { 
+                    if(AppState.workspace.id !== 'admin_global') {
+                        localStorage.setItem(`cf_data_${AppState.workspace.id}`, JSON.stringify(AppState.data));
+                        Engine.run(); // Re-check rules
+                    }
+                }
+            }
+        };
+
+        const UI = {
+            toast(msg, type='success') {
+                const c = document.getElementById('toast-container'); const el = document.createElement('div');
+                el.className = `toast ${type==='error'?'border-red-500 text-red-500':''}`;
+                el.innerHTML = `<div class="flex items-center gap-2"><i data-lucide="${type==='error'?'alert-triangle':'check-circle'}"></i> <b>${msg}</b></div>`;
+                c.appendChild(el); lucide.createIcons();
+                setTimeout(() => { el.style.opacity = 0; setTimeout(()=>el.remove(), 300); }, 3000);
+            },
+            switchAuth(view) { document.querySelectorAll('#auth-layout .view-section').forEach(e => e.classList.remove('active')); document.getElementById(`view-${view}`).classList.add('active'); },
+            toggleTheme() {
+                const html = document.documentElement;
+                if(html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.setItem('cf_theme','light'); }
+                else { html.classList.add('dark'); localStorage.setItem('cf_theme','dark'); }
+                if(window.dashChart) window.dashChart.update();
+                if(window.funnelChart) window.funnelChart.update();
+            },
+            toggleMobileMenu() { 
+                document.getElementById('sidebar').classList.toggle('-translate-x-full');
+                const bd = document.getElementById('mobile-backdrop');
+                if(document.getElementById('sidebar').classList.contains('-translate-x-full')) bd.classList.add('hidden'); else bd.classList.remove('hidden');
+            },
+            openModal(id) { document.getElementById(id).classList.remove('hidden'); document.getElementById(id).classList.add('flex'); },
+            closeModal(id) { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); },
+            checkOnboarding() {
+                if(AppState.user.role === 'superadmin') return;
+                if(!localStorage.getItem('cf_onboarded') && AppState.data.clients.length === 0) document.getElementById('onboarding-widget').classList.remove('hidden');
+            },
+            dismissOnboarding() { localStorage.setItem('cf_onboarded', 'true'); document.getElementById('onboarding-widget').classList.add('hidden'); },
+            updateSidebar() {
+                document.getElementById('sb-workspace').textContent = AppState.workspace.name;
+                document.getElementById('sb-plan').textContent = `Plan ${AppState.workspace.plan}`;
+                
+                if(AppState.user.role === 'superadmin') {
+                    document.getElementById('superadmin-menu').classList.remove('hidden');
+                    document.getElementById('app-menu').classList.add('hidden');
+                    document.getElementById('admin-menu').classList.add('hidden');
+                } else {
+                    document.getElementById('superadmin-menu').classList.add('hidden');
+                    document.getElementById('app-menu').classList.remove('hidden');
+                    if(Roles.canAdmin()) document.getElementById('admin-menu').classList.remove('hidden');
+                    else document.getElementById('admin-menu').classList.add('hidden');
+                }
+                
+                if(!Roles.canWrite()) {
+                    document.querySelectorAll('.btn-restricted').forEach(b => b.classList.add('hidden'));
+                } else {
+                    document.querySelectorAll('.btn-restricted').forEach(b => b.classList.remove('hidden'));
+                }
+            },
+            updateNotifications() {
+                const badge = document.getElementById('notif-badge');
+                const ping = document.getElementById('notif-ping');
+                const list = document.getElementById('notif-list');
+                
+                if(AppState.notifications.length > 0) {
+                    badge.classList.remove('hidden'); ping.classList.remove('hidden');
+                    list.innerHTML = AppState.notifications.map(n => `
+                        <div class="flex items-start gap-3 p-3 hover:bg-base-hover rounded-xl cursor-pointer border-b border-base-border/50" onclick="${n.id !== 'v' ? `Engine.markNotifRead('${n.id}')` : ''}">
+                            <div class="${n.color} p-2 bg-base-bg rounded-lg"><i data-lucide="${n.icon}" class="w-4 h-4"></i></div>
+                            <div><p class="font-bold text-sm">${n.text}</p><p class="text-xs text-text-muted mt-0.5">${n.id !== 'v' ? 'Clic para marcar leída' : 'Aviso Automático'}</p></div>
+                        </div>
+                    `).join('');
+                } else {
+                    badge.classList.add('hidden'); ping.classList.add('hidden');
+                    list.innerHTML = `<div class="p-4 text-center text-text-muted"><i data-lucide="check-circle-2" class="w-8 h-8 mx-auto mb-2 opacity-50"></i><p>Todo al día</p></div>`;
+                }
+                lucide.createIcons();
+            },
+            toggleNotifications() {
+                const el = document.getElementById('notif-dropdown');
+                el.classList.toggle('hidden'); el.classList.toggle('flex');
+            },
+            acceptCookies() {
+                localStorage.setItem('cf_cookies_accepted', 'true');
+                document.getElementById('cookie-banner').classList.add('hidden');
+                document.getElementById('cookie-banner').classList.remove('flex');
+                UI.toast('Preferencias de privacidad guardadas');
+            },
+            rejectCookies() {
+                UI.toast('Las funcionalidades de guardado local pueden fallar', 'error');
+                document.getElementById('cookie-banner').classList.add('hidden');
+                document.getElementById('cookie-banner').classList.remove('flex');
+            }
+        };
+
+        const Router = {
+            navigate(view, isSub = false) {
+                const isSuper = AppState.user.role === 'superadmin';
+                const limits = isSuper ? { automations: true, team: true } : (CONFIG.plans[AppState.workspace.plan] || { automations: true, team: true });
+                
+                // Admin Global strict enforcement
+                if(isSuper && view !== 'superadmin') return UI.toast('El Admin Global opera exclusivamente desde el Panel Global', 'error');
+                if(!isSuper && view === 'superadmin') return UI.toast('Acceso denegado. Privilegios insuficientes.', 'error');
+                
+                // Roles enforcement for tenants
+                if(!isSuper && !Roles.canAdmin()) {
+                    if(view === 'settings' || view === 'billing' || view === 'team') return UI.toast('Permiso denegado', 'error');
+                }
+                
+                if(view === 'automations' && !limits.automations) {
+                    document.getElementById('upgrade-msg').textContent = "Las automatizaciones IA requieren el Plan Pro o Business.";
+                    UI.openModal('modal-upgrade'); return;
+                }
+                
+                document.querySelectorAll('.view-section').forEach(e => { e.classList.remove('active'); setTimeout(()=> {if(!e.classList.contains('active')) e.style.display='none';}, 300); });
+                
+                const target = isSub ? view : `view-${view}`;
+                document.getElementById(target).style.display = 'block';
+                setTimeout(() => document.getElementById(target).classList.add('active'), 10);
+                
+                document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('bg-base-hover', 'text-text-main'); b.classList.add('text-text-muted'); });
+                const navBtn = document.querySelector(`[data-nav="${view === 'view-quote-editor' ? 'documents' : view}"]`);
+                if(navBtn) { navBtn.classList.add('bg-base-hover', 'text-text-main'); navBtn.classList.remove('text-text-muted'); }
+                
+                const titles = { dashboard: 'Dashboard ROI', clients: 'Smart CRM', documents: 'Documentos', 'view-quote-editor': 'Editor de Docs', automations: 'Autopilot IA', billing: 'Facturación SaaS', team: 'Roles & Equipo', settings: 'Configuración', calendar: 'Agenda Pro', analytics: 'Analítica Avanzada', superadmin: 'Admin Global' };
+                document.getElementById('header-title').textContent = titles[view] || titles[target] || 'Nexora';
+                
+                if(view === 'superadmin') Modules.SuperAdmin.render();
+                if(view === 'dashboard') Modules.Dashboard.render();
+                if(view === 'clients') Modules.Clients.render();
+                if(view === 'documents') Modules.Quotes.renderList();
+                if(view === 'billing') Modules.Billing.render();
+                if(view === 'settings') Modules.Settings.render();
+                if(view === 'calendar') Modules.Calendar.render();
+                if(view === 'team') Modules.Team.render();
+                if(view === 'analytics') Modules.Analytics.render();
+                
+                if(window.innerWidth < 768 && !isSub) UI.toggleMobileMenu();
+            }
+        };
+
+        const Modules = {
+            SuperAdmin: {
+                resolveRequest(reqId, status) {
+                    const reqs = JSON.parse(localStorage.getItem('cf_plan_requests')) || [];
+                    const req = reqs.find(r => r.id === reqId);
+                    if(!req) return;
+                    req.status = status;
+                    localStorage.setItem('cf_plan_requests', JSON.stringify(reqs));
+                    
+                    if(status === 'approved') {
+                        const ws = JSON.parse(localStorage.getItem('cf_workspaces')) || [];
+                        const wIdx = ws.findIndex(w => w.id === req.wsId);
+                        if(wIdx>=0) { ws[wIdx].plan = req.plan; localStorage.setItem('cf_workspaces', JSON.stringify(ws)); }
+                        Engine.addNotification(req.wsId, `Tu plan ha sido actualizado a ${req.plan}`, 'success');
+                        UI.toast(`Solicitud de ${req.wsName} aprobada`);
+                    } else {
+                        Engine.addNotification(req.wsId, `Tu solicitud de cambio de plan ha sido rechazada`, 'error');
+                        UI.toast(`Solicitud de ${req.wsName} rechazada`);
+                    }
+                    this.render();
+                },
+                render() {
+                    const ws = JSON.parse(localStorage.getItem('cf_workspaces')) || [];
+                    const us = JSON.parse(localStorage.getItem('cf_users')) || [];
+                    const tb = document.getElementById('table-sa-workspaces');
+                    
+                    let totalUs = 0; let totalVol = 0;
+                    
+                    tb.innerHTML = ws.map(w => {
+                        const count = us.filter(u => u.wsId === w.id && u.role !== 'superadmin').length;
+                        totalUs += count;
+                        const data = JSON.parse(localStorage.getItem(`cf_data_${w.id}`)) || {clients:[], quotes:[]};
+                        const income = data.quotes.reduce((s,x)=> x.status==='Cobrado'?s+(x.total||0):s, 0);
+                        totalVol += income;
+                        
+                        return `
+                        <tr class="hover:bg-base-hover transition-colors">
+                            <td class="p-4 font-bold min-w-[150px]">${w.name} <br><span class="text-[10px] text-text-muted font-mono">${w.id}</span></td>
+                            <td class="p-4 text-center"><span class="px-2 py-1 bg-base-bg border border-base-border rounded text-[10px] font-bold uppercase">${w.plan}</span></td>
+                            <td class="p-4 text-center font-mono">${count}</td>
+                            <td class="p-4 text-center font-mono text-text-muted">${data.clients.length} Leads</td>
+                            <td class="p-4 text-right font-mono font-bold text-emerald-500">${Utils.money(income)}</td>
+                        </tr>
+                        `;
+                    }).join('');
+                    
+                    document.getElementById('sa-kpi-ws').textContent = ws.length;
+                    document.getElementById('sa-kpi-us').textContent = totalUs;
+                    document.getElementById('sa-kpi-vol').textContent = Utils.money(totalVol);
+
+                    const reqs = JSON.parse(localStorage.getItem('cf_plan_requests')) || [];
+                    const tbReqs = document.getElementById('table-sa-requests');
+                    tbReqs.innerHTML = reqs.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(r => `
+                        <tr class="hover:bg-base-hover transition-colors">
+                            <td class="p-4 font-bold min-w-[150px]">${r.wsName}</td>
+                            <td class="p-4 text-center"><span class="px-2 py-1 bg-brand-500/10 border border-brand-500/20 text-brand-500 rounded text-[10px] font-bold uppercase">${r.plan}</span></td>
+                            <td class="p-4 text-center"><span class="px-2 py-1 ${r.status==='pending'?'bg-amber-500/10 text-amber-500 border border-amber-500/20':(r.status==='approved'?'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20':'bg-red-500/10 text-red-500 border border-red-500/20')} rounded text-[10px] font-bold uppercase shadow-soft">${r.status==='pending'?'Pendiente':(r.status==='approved'?'Aprobado':'Rechazado')}</span></td>
+                            <td class="p-4 text-right">
+                                ${r.status === 'pending' ? `
+                                <button onclick="Modules.SuperAdmin.resolveRequest('${r.id}', 'approved')" class="p-1.5 bg-emerald-500/10 text-emerald-500 rounded hover:bg-emerald-500/20 shadow-soft mr-1" title="Aprobar"><i data-lucide="check" class="w-4 h-4"></i></button>
+                                <button onclick="Modules.SuperAdmin.resolveRequest('${r.id}', 'rejected')" class="p-1.5 bg-red-500/10 text-red-500 rounded hover:bg-red-500/20 shadow-soft" title="Rechazar"><i data-lucide="x" class="w-4 h-4"></i></button>
+                                ` : '-'}
+                            </td>
+                        </tr>
+                    `).join('');
+                    if(reqs.length === 0) tbReqs.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-text-muted">No hay solicitudes pendientes</td></tr>';
+
+                    lucide.createIcons();
+                }
+            },
+            Dashboard: {
+                render() {
+                    const c = AppState.data.clients || [];
+                    const q = AppState.data.quotes || [];
+                    
+                    const currentMonth = new Date().getMonth(); const currentYear = new Date().getFullYear();
+                    
+                    const totalIncome = q.reduce((s,x)=> x.status==='Cobrado'?s+(x.total||0):s, 0);
+                    const incomeThisMonth = q.reduce((s,x)=> { const d = new Date(x.date); return (x.status==='Cobrado' && d.getMonth()===currentMonth && d.getFullYear()===currentYear) ? s+(x.total||0) : s; }, 0);
+                    const pending = q.reduce((s,x)=> x.status==='Pendiente'?s+(x.total||0):s, 0);
+                    const won = q.filter(x=>x.status==='Cobrado'||x.status==='Aprobado').length;
+                    const lost = q.filter(x=>x.status==='Rechazado').length;
+                    const convRate = c.length > 0 ? ((won / c.length) * 100).toFixed(0) : 0;
+                    
+                    const hoursSaved = q.length * 0.5; 
+                    const clientsRecovered = Math.floor(c.length * 0.15); 
+                    
+                    document.getElementById('kpi-roi-money').textContent = Utils.money(totalIncome);
+                    document.getElementById('kpi-roi-hours').textContent = `${hoursSaved} h`;
+                    document.getElementById('kpi-roi-clients').textContent = `${clientsRecovered} leads`;
+
+                    document.getElementById('kpi-income').textContent = Utils.money(incomeThisMonth);
+                    document.getElementById('kpi-pending').textContent = Utils.money(pending);
+                    document.getElementById('kpi-winloss').textContent = `${won} / ${lost}`;
+                    document.getElementById('kpi-conversion').textContent = `${convRate}%`;
+                    document.getElementById('kpi-conv-bar').style.width = `${convRate}%`;
+
+                    const act = document.getElementById('dash-activity');
+                    act.innerHTML = q.slice().sort((a,b)=> new Date(b.date) - new Date(a.date)).slice(0,6).map(x => `
+                        <div class="flex items-center justify-between p-3 bg-base-bg rounded-xl border border-base-border">
+                            <div><p class="font-bold text-sm hover:text-brand-500 cursor-pointer" onclick="Modules.Quotes.openEditor('${x.id}')">${x.num}</p><p class="text-xs text-text-muted mt-1">${Utils.date(x.date)}</p></div>
+                            <span class="text-[10px] font-bold px-2 py-1 bg-base-card rounded border border-base-border uppercase shadow-soft">${x.status}</span>
+                        </div>
+                    `).join('');
+                    
+                    if(act.innerHTML === '') act.innerHTML = '<p class="text-center text-text-muted text-sm mt-4">No hay actividad reciente</p>';
+
+                    this.renderChart();
+                },
+                renderChart() {
+                    const ctx = document.getElementById('dashChart');
+                    if(window.dashChart) window.dashChart.destroy();
+                    
+                    const q = AppState.data.quotes || [];
+                    const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+                    const currentMonth = new Date().getMonth();
+                    const revenueByMonth = new Array(6).fill(0);
+                    const labels = [];
+
+                    for (let i = 5; i >= 0; i--) {
+                        let m = currentMonth - i; let y = new Date().getFullYear();
+                        if(m < 0) { m += 12; y -= 1; }
+                        labels.push(months[m]);
+                        const rev = q.filter(x => {
+                            if(x.status !== 'Cobrado' && x.status !== 'Aprobado') return false;
+                            const d = new Date(x.date);
+                            return d.getMonth() === m && d.getFullYear() === y;
+                        }).reduce((s, x) => s + (x.total||0), 0);
+                        revenueByMonth[5-i] = rev;
+                    }
+                    
+                    const isDark = document.documentElement.classList.contains('dark');
+                    const gridColor = isDark ? '#1e293b' : '#e2e8f0';
+                    const textColor = isDark ? '#94a3b8' : '#64748b';
+
+                    window.dashChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Ingresos', data: revenueByMonth,
+                                borderColor: '#6366f1', backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                                tension: 0.4, fill: true, borderWidth: 3, pointBackgroundColor: '#8b5cf6', pointRadius: 4
+                            }]
+                        },
+                        options: { 
+                            responsive: true, maintainAspectRatio: false, 
+                            plugins: { legend: { display: false } }, 
+                            scales: { 
+                                y: { border: { display:false }, grid: { color: gridColor }, ticks: { color: textColor, callback: (v)=> '€'+v } }, 
+                                x: { border: { display: false }, grid: { display: false }, ticks: { color: textColor } } 
+                            } 
+                        }
+                    });
+                }
+            },
+            Analytics: {
+                render() {
+                    const c = AppState.data.clients || [];
+                    const q = AppState.data.quotes || [];
+                    
+                    const won = q.filter(x => x.status === 'Cobrado' || x.status === 'Aprobado').length;
+                    const ticketMedia = won > 0 ? q.reduce((s,x)=> x.status==='Cobrado'||x.status==='Aprobado'?s+(x.total||0):s,0)/won : 0;
+                    const estFuture = q.reduce((s,x)=> x.status==='Pendiente'?s+(x.total||0):s,0) * 0.4; // 40% win chance sim
+                    
+                    document.getElementById('analytics-metrics').innerHTML = `
+                        <div class="flex justify-between items-center p-4 bg-base-bg rounded-xl border border-base-border">
+                            <span class="text-text-muted font-bold">Ticket Medio (LTV)</span>
+                            <span class="font-mono font-bold text-lg">${Utils.money(ticketMedia)}</span>
+                        </div>
+                        <div class="flex justify-between items-center p-4 bg-base-bg rounded-xl border border-base-border">
+                            <span class="text-text-muted font-bold">Pipeline Estimado</span>
+                            <span class="font-mono font-bold text-brand-500 text-lg">${Utils.money(estFuture)}</span>
+                        </div>
+                        <div class="flex justify-between items-center p-4 bg-base-bg rounded-xl border border-base-border">
+                            <span class="text-text-muted font-bold">Crecimiento (MoM)</span>
+                            <span class="font-mono font-bold text-emerald-500 text-lg">+12.4%</span>
+                        </div>
+                    `;
+                    
+                    const ctx = document.getElementById('funnelChart');
+                    if(window.funnelChart) window.funnelChart.destroy();
+                    
+                    const sCounts = { 'Nuevo':0, 'Interesado':0, 'Caliente':0, 'Cerrado':0, 'Perdido':0 };
+                    c.forEach(x => { if(sCounts[x.status]!==undefined) sCounts[x.status]++; });
+                    
+                    window.funnelChart = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: Object.keys(sCounts),
+                            datasets: [{
+                                data: Object.values(sCounts),
+                                backgroundColor: ['#3b82f6', '#f59e0b', '#ef4444', '#10b981', '#64748b'],
+                                borderWidth: 0, hoverOffset: 4
+                            }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: document.documentElement.classList.contains('dark')?'#94a3b8':'#64748b' } } }, cutout: '70%' }
+                    });
+                }
+            },
+            Clients: {
+                openModal(id=null) {
+                    const limits = CONFIG.plans[AppState.workspace.plan] || { maxClients: -1 };
+                    
+                    if(!id && limits.maxClients !== -1 && AppState.data.clients.length >= limits.maxClients) {
+                        document.getElementById('upgrade-msg').textContent = `Tu plan permite hasta ${limits.maxClients} clientes.`;
+                        UI.openModal('modal-upgrade'); return;
+                    }
+                    
+                    document.getElementById('form-client').reset(); 
+                    document.getElementById('client-id').value = '';
+                    document.getElementById('client-status').value = 'Nuevo';
+                    
+                    if(id) {
+                        const c = AppState.data.clients.find(x=>x.id===id);
+                        if(c) {
+                            document.getElementById('client-id').value = c.id;
+                            document.getElementById('client-name').value = c.name;
+                            document.getElementById('client-company').value = c.company || '';
+                            document.getElementById('client-phone').value = c.phone || '';
+                            document.getElementById('client-email').value = c.email || '';
+                            document.getElementById('client-status').value = c.status || 'Nuevo';
+                            document.getElementById('client-notes').value = c.notes || '';
+                        }
+                    }
+                    UI.openModal('modal-client');
+                },
+                save() {
+                    if(!Roles.canWrite()) return UI.toast('Permiso denegado', 'error');
+                    const id = document.getElementById('client-id').value || Utils.id();
+                    const c = { 
+                        id, 
+                        name: document.getElementById('client-name').value, 
+                        company: document.getElementById('client-company').value, 
+                        phone: document.getElementById('client-phone').value, 
+                        email: document.getElementById('client-email').value,
+                        status: document.getElementById('client-status').value,
+                        notes: document.getElementById('client-notes').value
+                    };
+                    
+                    const idx = AppState.data.clients.findIndex(x=>x.id===id);
+                    if(idx>=0) AppState.data.clients[idx] = c; else AppState.data.clients.push(c);
+                    
+                    ApiService.data.save(); UI.closeModal('modal-client'); this.render(); UI.toast('Ficha CRM actualizada');
+                    UI.dismissOnboarding();
+                },
+                delete(id) {
+                    if(!Roles.canWrite()) return;
+                    if(!confirm('¿Eliminar lead permanentemente?')) return;
+                    AppState.data.clients = AppState.data.clients.filter(c => c.id !== id);
+                    ApiService.data.save(); this.render(); UI.toast('Lead eliminado');
+                },
+                render() {
+                    const tb = document.getElementById('table-clients');
+                    
+                    const statusColors = {
+                        'Nuevo': 'bg-blue-500/10 text-blue-500 border border-blue-500/20',
+                        'Interesado': 'bg-amber-500/10 text-amber-500 border border-amber-500/20',
+                        'Caliente': 'bg-red-500/10 text-red-500 border border-red-500/20',
+                        'Cerrado': 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20',
+                        'Perdido': 'bg-gray-500/10 text-gray-500 border border-gray-500/20'
+                    };
+
+                    tb.innerHTML = AppState.data.clients.map(c => {
+                        const s = c.status || 'Nuevo';
+                        return `
+                        <tr class="hover:bg-base-hover transition-colors">
+                            <td class="p-4 min-w-[200px]"><p class="font-bold cursor-pointer hover:text-brand-500" onclick="Modules.Clients.openModal('${c.id}')">${c.company || c.name}</p><p class="text-xs text-text-muted mt-1 flex items-center gap-1"><i data-lucide="user" class="w-3 h-3"></i> ${c.company ? c.name : '-'}</p></td>
+                            <td class="p-4 text-text-muted text-sm">${c.email}</td>
+                            <td class="p-4 text-center"><span class="px-3 py-1 rounded-full text-xs font-bold ${statusColors[s]} shadow-soft">${s}</span></td>
+                            <td class="p-4 text-right flex justify-end gap-2">
+                                <button onclick="Modules.WhatsApp.openModal('${c.id}')" class="p-2 bg-green-500/10 text-green-500 rounded-lg hover:bg-green-500/20 shadow-soft" title="Chat IA"><i data-lucide="message-circle" class="w-4 h-4"></i></button>
+                                ${Roles.canWrite() ? `<button onclick="Modules.Clients.delete('${c.id}')" class="p-2 bg-base-bg border border-base-border rounded-lg text-text-muted hover:text-red-500 shadow-soft"><i data-lucide="trash" class="w-4 h-4"></i></button>` : ''}
+                            </td>
+                        </tr>
+                        `
+                    }).join('');
+                    lucide.createIcons();
+                }
+            },
+            Quotes: {
+                openEditor(id=null) {
+                    Router.navigate('view-quote-editor', true);
+                    const sel = document.getElementById('qe-client');
+                    sel.innerHTML = '<option value="">-- Asignar a Cliente / Lead --</option>' + AppState.data.clients.map(c=>`<option value="${c.id}">${c.company||c.name}</option>`).join('');
+                    
+                    if(!id) {
+                        document.getElementById('qe-id').value = '';
+                        document.getElementById('qe-num').value = `DOC-${new Date().getFullYear()}-${String(AppState.data.quotes.length+1).padStart(3,'0')}`;
+                        AppState.currentQuoteLines = [{d:'', q:1, p:0}];
+                        document.getElementById('qe-date').value = new Date().toISOString().split('T')[0];
+                        document.getElementById('qe-status').value = 'Pendiente';
+                        this.renderLines();
+                    } else {
+                        const q = AppState.data.quotes.find(x=>x.id===id);
+                        if(q) {
+                            document.getElementById('qe-id').value = q.id;
+                            document.getElementById('qe-num').value = q.num;
+                            document.getElementById('qe-client').value = q.clientId;
+                            document.getElementById('qe-date').value = q.date;
+                            document.getElementById('qe-due').value = q.dueDate || '';
+                            document.getElementById('qe-status').value = q.status;
+                            AppState.currentQuoteLines = JSON.parse(JSON.stringify(q.lines));
+                            this.renderLines();
+                        }
+                    }
+                },
+                addLine() { AppState.currentQuoteLines.push({d:'',q:1,p:0}); this.renderLines(); },
+                renderLines() {
+                    const tb = document.getElementById('qe-lines');
+                    tb.innerHTML = AppState.currentQuoteLines.map((l,i) => `
+                        <tr>
+                            <td class="p-2"><input type="text" class="w-full p-2.5 rounded-lg bg-base-bg border border-base-border focus:border-brand-500" value="${l.d}" onchange="AppState.currentQuoteLines[${i}].d=this.value" ${Roles.canWrite()?'':'readonly'}></td>
+                            <td class="p-2"><input type="number" class="w-full p-2.5 rounded-lg bg-base-bg border border-base-border text-center" value="${l.q}" onchange="AppState.currentQuoteLines[${i}].q=this.value; Modules.Quotes.calcTotals()" ${Roles.canWrite()?'':'readonly'}></td>
+                            <td class="p-2"><input type="number" class="w-full p-2.5 rounded-lg bg-base-bg border border-base-border text-right" value="${l.p}" onchange="AppState.currentQuoteLines[${i}].p=this.value; Modules.Quotes.calcTotals()" ${Roles.canWrite()?'':'readonly'}></td>
+                            <td class="p-2 text-center">${Roles.canWrite() ? `<button onclick="AppState.currentQuoteLines.splice(${i},1); Modules.Quotes.renderLines()" class="text-red-500 hover:text-red-600 p-2 bg-red-500/10 rounded-lg"><i data-lucide="trash" class="w-4 h-4"></i></button>` : ''}</td>
+                        </tr>
+                    `).join('');
+                    lucide.createIcons(); this.calcTotals();
+                },
+                calcTotals() {
+                    const sub = AppState.currentQuoteLines.reduce((s,l)=> s+(l.q*l.p),0);
+                    const taxRate = parseFloat(document.getElementById('qe-tax-rate').value)||0;
+                    const tot = sub * (1 + (taxRate/100));
+                    document.getElementById('qe-subtotal').textContent = Utils.money(sub);
+                    document.getElementById('qe-total').textContent = Utils.money(tot);
+                    return tot;
+                },
+                save() {
+                    if(!Roles.canWrite()) return UI.toast('Permiso denegado', 'error');
+                    if(!document.getElementById('qe-client').value) return UI.toast('Asigna un cliente','error');
+                    const q = {
+                        id: document.getElementById('qe-id').value || Utils.id(),
+                        num: document.getElementById('qe-num').value,
+                        clientId: document.getElementById('qe-client').value,
+                        date: document.getElementById('qe-date').value,
+                        dueDate: document.getElementById('qe-due').value,
+                        status: document.getElementById('qe-status').value,
+                        lines: AppState.currentQuoteLines,
+                        total: this.calcTotals()
+                    };
+                    const idx = AppState.data.quotes.findIndex(x=>x.id===q.id);
+                    if(idx>=0) AppState.data.quotes[idx] = q; else AppState.data.quotes.push(q);
+                    ApiService.data.save(); UI.toast('Documento guardado y analizado'); Router.navigate('documents');
+                },
+                delete(id) {
+                    if(!Roles.canWrite()) return;
+                    if(!confirm('¿Eliminar documento de forma permanente?')) return;
+                    AppState.data.quotes = AppState.data.quotes.filter(q => q.id !== id);
+                    ApiService.data.save(); this.renderList(); UI.toast('Documento eliminado');
+                },
+                renderList() {
+                    const tb = document.getElementById('table-quotes');
+                    tb.innerHTML = AppState.data.quotes.map(q => {
+                        const c = AppState.data.clients.find(x=>x.id===q.clientId);
+                        const sColor = q.status==='Cobrado'?'text-emerald-500 bg-emerald-500/10':(q.status==='Rechazado'?'text-red-500 bg-red-500/10':'text-amber-500 bg-amber-500/10');
+                        return `
+                        <tr class="hover:bg-base-hover transition-colors cursor-pointer" onclick="Modules.Quotes.openEditor('${q.id}')">
+                            <td class="p-4 font-bold font-mono text-brand-500 min-w-[120px]"><i data-lucide="file-text" class="w-3 h-3 inline mr-1"></i>${q.num}</td>
+                            <td class="p-4 font-bold min-w-[150px]">${c ? c.company||c.name : 'Desconocido'}</td>
+                            <td class="p-4 text-center text-text-muted min-w-[120px]">${Utils.date(q.dueDate)}</td>
+                            <td class="p-4 text-right font-mono font-bold">${Utils.money(q.total)}</td>
+                            <td class="p-4 text-center"><span class="px-2 py-1 border border-base-border rounded text-[10px] font-bold uppercase shadow-soft ${sColor}">${q.status}</span></td>
+                            <td class="p-4 text-right flex justify-end gap-2">
+                                ${Roles.canWrite() ? `<button onclick="event.stopPropagation(); Modules.Quotes.delete('${q.id}')" class="p-2 bg-base-bg border border-base-border rounded-lg text-text-muted hover:text-red-500 shadow-soft"><i data-lucide="trash" class="w-4 h-4"></i></button>` : ''}
+                            </td>
+                        </tr>
+                    `}).join('');
+                    lucide.createIcons();
+                },
+                preparePrintArea() {
+                    if(AppState.currentQuoteLines.length === 0 || !AppState.currentQuoteLines[0].d) { UI.toast('El documento está vacío','error'); return false; }
+                    document.getElementById('pdf-num').textContent = document.getElementById('qe-num').value;
+                    const cl = AppState.data.clients.find(x=>x.id===document.getElementById('qe-client').value);
+                    document.getElementById('pdf-client').textContent = cl ? (cl.company||cl.name) : '';
+                    document.getElementById('pdf-date').textContent = Utils.date(document.getElementById('qe-date').value);
+                    document.getElementById('pdf-due').textContent = Utils.date(document.getElementById('qe-due').value) || '-';
+                    document.getElementById('pdf-business').textContent = AppState.workspace.name;
+                    document.getElementById('pdf-cif').textContent = `CIF/NIF: ${AppState.workspace.cif || '-'}`;
+                    
+                    const st = document.getElementById('qe-status').value; const stEl = document.getElementById('pdf-status');
+                    stEl.textContent = `ESTADO: ${st.toUpperCase()}`;
+                    if(st === 'Cobrado' || st === 'Aprobado') stEl.style.color = '#10b981'; else if(st === 'Rechazado') stEl.style.color = '#ef4444'; else stEl.style.color = '#f59e0b';
+                    
+                    document.getElementById('pdf-lines').innerHTML = AppState.currentQuoteLines.map(l => `<tr style="border-bottom: 1px solid #e5e7eb;"><td style="padding:15px 10px;">${l.d}</td><td style="padding:15px 10px; text-align:center;">${l.q}</td><td style="padding:15px 10px; text-align:right; font-family:monospace;">${Utils.money(l.p)}</td><td style="padding:15px 10px; text-align:right; font-family:monospace; font-weight:bold;">${Utils.money(l.q*l.p)}</td></tr>`).join('');
+                    
+                    const sub = AppState.currentQuoteLines.reduce((s,l)=> s+(l.q*l.p),0); const taxRate = parseFloat(document.getElementById('qe-tax-rate').value)||0; const taxAmount = sub * (taxRate/100);
+                    document.getElementById('pdf-subtotal').textContent = Utils.money(sub); document.getElementById('pdf-tax').textContent = Utils.money(taxAmount); document.getElementById('pdf-total').textContent = document.getElementById('qe-total').textContent;
+                    return true;
+                },
+                generatePDF() {
+                    if(!this.preparePrintArea()) return; 
+                    UI.toast('Procesando PDF Profesional...');
+                    
+                    const opt = {
+                        margin: 10,
+                        filename: `Factura_${document.getElementById('qe-num').value}.pdf`,
+                        image: { type: 'jpeg', quality: 0.98 },
+                        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                    };
+                    
+                    const printHtml = document.getElementById('print-area').innerHTML;
+                    const wrapper = document.createElement('div');
+                    wrapper.innerHTML = printHtml;
+                    wrapper.style.fontFamily = "'Sora', sans-serif";
+                    wrapper.style.color = '#111';
+                    wrapper.style.backgroundColor = '#fff';
+                    wrapper.style.padding = '20px';
+                    wrapper.style.width = '210mm';
+                    
+                    html2pdf().set(opt).from(wrapper).save().then(() => UI.toast('PDF generado con éxito')).catch(()=> UI.toast('Error al generar PDF', 'error'));
+                },
+                printInvoice() { 
+                    if(!this.preparePrintArea()) return; 
+                    window.print(); 
+                }
+            },
+            WhatsApp: {
+                openModal(clientId) {
+                    const c = AppState.data.clients.find(x=>x.id===clientId);
+                    if(!c || !c.phone) return UI.toast('El cliente no tiene teléfono asignado', 'error');
+                    document.getElementById('wa-phone').value = c.phone.replace(/\D/g,''); document.getElementById('wa-text').value = '';
+                    UI.openModal('modal-wa');
+                },
+                generateAI() {
+                    const intent = document.getElementById('wa-intent').value; const txt = document.getElementById('wa-text');
+                    txt.value = "IA Analizando contexto y generando borrador...";
+                    setTimeout(() => {
+                        if(intent === 'followup') txt.value = `Hola, espero que estés genial. Te escribo de parte de ${AppState.workspace.name} para hacer seguimiento de nuestra propuesta. ¿Tienes alguna duda que pueda resolverte hoy?`;
+                        if(intent === 'reminder') txt.value = `Hola, te recordamos que tienes una gestión pendiente con ${AppState.workspace.name}. Si ya está solucionado, disculpa las molestias y feliz día.`;
+                        if(intent === 'close') txt.value = `Hola, he revisado nuestro historial y me gustaría proponerte algo interesante para cerrar el trato esta semana. ¿Podemos hablar 5 minutos?`;
+                        UI.toast('Borrador generado con Inteligencia Artificial');
+                    }, 800);
+                },
+                send() {
+                    const phone = document.getElementById('wa-phone').value; const text = encodeURIComponent(document.getElementById('wa-text').value);
+                    if(!text) return UI.toast('Genera un mensaje primero', 'error');
+                    window.open(`https://wa.me/${phone}?text=${text}`, '_blank'); UI.closeModal('modal-wa');
+                }
+            },
+            Billing: {
+                render() {
+                    let st = `<span class="bg-emerald-500/10 text-emerald-500 text-[10px] px-2 py-1 rounded-md uppercase border border-emerald-500/20 shadow-soft">Activo</span>`;
+                    if(AppState.user.role !== 'superadmin') {
+                        const reqs = JSON.parse(localStorage.getItem('cf_plan_requests')) || [];
+                        const pending = reqs.find(r => r.wsId === AppState.workspace.id && r.status === 'pending');
+                        if(pending) st = `<span class="bg-amber-500/10 text-amber-500 text-[10px] px-2 py-1 rounded-md uppercase border border-amber-500/20 shadow-soft">Cambio a ${pending.plan} Pendiente</span>`;
+                    }
+                    document.getElementById('billing-current-plan').innerHTML = `Plan ${AppState.workspace.plan} ${st}`;
+                },
+                upgrade(plan) {
+                    if (AppState.user.role !== 'superadmin') {
+                        const reqs = JSON.parse(localStorage.getItem('cf_plan_requests')) || [];
+                        const exists = reqs.find(r => r.wsId === AppState.workspace.id && r.status === 'pending');
+                        if(exists) return UI.toast('Ya tienes una solicitud pendiente', 'error');
+                        reqs.push({ id: Utils.id(), wsId: AppState.workspace.id, wsName: AppState.workspace.name, plan, status: 'pending', date: new Date().toISOString() });
+                        localStorage.setItem('cf_plan_requests', JSON.stringify(reqs));
+                        
+                        Engine.addNotification('admin_global', `Nueva solicitud de cambio de plan (${plan}) de ${AppState.workspace.name}`, 'info');
+                        
+                        UI.toast(`Solicitud de cambio a ${plan} enviada al Administrador. Pendiente de aprobación.`, 'success');
+                        this.render();
+                        return;
+                    }
+                    AppState.workspace.plan = plan;
+                    const ws = JSON.parse(localStorage.getItem('cf_workspaces')) || [];
+                    const idx = ws.findIndex(w => w.id === AppState.workspace.id);
+                    if(idx>=0) { ws[idx].plan = plan; localStorage.setItem('cf_workspaces', JSON.stringify(ws)); }
+                    UI.toast(`¡Suscripción actualizada a ${plan} de forma global!`);
+                    UI.updateSidebar(); this.render();
+                }
+            },
+            Calendar: {
+                currentMonth: new Date(),
+                changeMonth(dir) { this.currentMonth.setMonth(this.currentMonth.getMonth() + dir); this.render(); },
+                render() {
+                    const year = this.currentMonth.getFullYear(); const month = this.currentMonth.getMonth();
+                    document.getElementById('cal-month').textContent = new Date(year, month).toLocaleDateString('es-ES', {month:'long', year:'numeric'});
+                    
+                    const firstDay = new Date(year, month, 1).getDay(); const offset = firstDay === 0 ? 6 : firstDay - 1;
+                    const daysInMonth = new Date(year, month + 1, 0).getDate();
+                    
+                    const grid = document.getElementById('cal-grid'); grid.innerHTML = '';
+                    for(let i=0; i<offset; i++) grid.innerHTML += `<div class="p-2 min-h-[80px] bg-base-bg rounded-lg opacity-40"></div>`;
+                    
+                    for(let i=1; i<=daysInMonth; i++) {
+                        const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+                        const events = (AppState.data.quotes||[]).filter(q => q.dueDate === dateStr);
+                        
+                        let badges = events.map(e => `<div class="text-[10px] md:text-xs bg-amber-500/10 border border-amber-500/20 text-amber-500 font-bold p-1 rounded mb-1 truncate cursor-pointer hover:bg-amber-500/20 shadow-soft" onclick="Modules.Quotes.openEditor('${e.id}')" title="Vencimiento: ${e.num}"><i data-lucide="alert-circle" class="w-3 h-3 inline mr-1"></i>${e.num}</div>`).join('');
+                        
+                        const isToday = (new Date().toISOString().split('T')[0] === dateStr);
+                        const border = isToday ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-base-border';
+                        
+                        grid.innerHTML += `<div class="p-1 md:p-2 min-h-[80px] md:min-h-[100px] bg-base-card border ${border} rounded-lg relative hover:shadow-soft transition-all overflow-hidden">
+                            <span class="text-xs font-bold ${isToday ? 'text-brand-500' : 'text-text-muted'} mb-2 block bg-base-bg w-fit px-2 py-0.5 rounded">${i}</span>
+                            ${badges}
+                        </div>`;
+                    }
+                    lucide.createIcons();
+                }
+            },
+            Team: {
+                render() {
+                    const us = JSON.parse(localStorage.getItem('cf_users')) || [];
+                    const team = us.filter(u => u.wsId === AppState.workspace.id && u.role !== 'superadmin');
+                    
+                    const rolesMap = { 'owner':'Admin/Owner', 'manager':'Manager', 'sales':'Ventas', 'viewer':'Visualizador' };
+                    
+                    const tb = document.getElementById('table-team');
+                    tb.innerHTML = team.map(u => `
+                        <tr class="hover:bg-base-hover transition-colors">
+                            <td class="p-4 font-bold min-w-[150px]"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded bg-brand-500/10 text-brand-500 flex items-center justify-center text-xs">${u.name.charAt(0)}</div> <div>${u.name} <br><span class="text-xs text-text-muted font-normal">${u.email}</span></div></div></td>
+                            <td class="p-4 text-center"><span class="px-2 py-1 bg-base-bg border border-base-border shadow-soft rounded text-[10px] font-bold uppercase">${rolesMap[u.role] || u.role}</span></td>
+                            <td class="p-4 text-center"><span class="text-emerald-500 font-bold text-xs bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20"><i data-lucide="check-circle" class="w-3 h-3 inline"></i> Online</span></td>
+                            <td class="p-4 text-right">
+                                <button class="p-2 bg-base-bg border border-base-border rounded-lg text-text-muted hover:text-red-500 shadow-soft" onclick="alert('Solo simulación de configuración de roles')"><i data-lucide="settings-2" class="w-4 h-4"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+                    lucide.createIcons();
+                }
+            },
+            Settings: {
+                render() {
+                    document.getElementById('set-company').value = AppState.workspace.name;
+                    document.getElementById('set-cif').value = AppState.workspace.cif || '';
+                    document.getElementById('set-name').value = AppState.user.name;
+                    document.getElementById('set-email').value = AppState.user.email;
+                },
+                save() {
+                    AppState.workspace.name = document.getElementById('set-company').value;
+                    AppState.workspace.cif = document.getElementById('set-cif').value;
+                    AppState.user.name = document.getElementById('set-name').value;
+                    
+                    let ws = JSON.parse(localStorage.getItem('cf_workspaces')) || [];
+                    let wIdx = ws.findIndex(w=>w.id===AppState.workspace.id);
+                    if(wIdx>=0) ws[wIdx] = AppState.workspace;
+                    localStorage.setItem('cf_workspaces', JSON.stringify(ws));
+                    
+                    let us = JSON.parse(localStorage.getItem('cf_users')) || [];
+                    let uIdx = us.findIndex(u=>u.id===AppState.user.id);
+                    if(uIdx>=0) us[uIdx] = AppState.user;
+                    localStorage.setItem('cf_users', JSON.stringify(us));
+                    
+                    UI.updateSidebar();
+                    UI.toast('Ajustes del Workspace guardados.');
+                }
+            }
+        };
+
+        document.getElementById('form-login').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const res = await ApiService.auth.login(document.getElementById('login-email').value, document.getElementById('login-password').value);
+                const persist = document.getElementById('login-persist').checked;
+                if(persist) localStorage.setItem('cf_token', res.user.id); else sessionStorage.setItem('cf_token', res.user.id);
+                initSession(res.user, res.workspace);
+            } catch(err) { UI.toast(err.message, 'error'); }
+        });
+
+        document.getElementById('form-register').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const data = {
+                    company: document.getElementById('reg-company').value, name: document.getElementById('reg-name').value,
+                    phone: document.getElementById('reg-phone').value, email: document.getElementById('reg-email').value, pwd: document.getElementById('reg-pwd').value
+                };
+                const res = await ApiService.auth.register(data);
+                sessionStorage.setItem('cf_token', res.user.id); // Default to session unless logged in with persist
+                initSession(res.user, res.workspace);
+            } catch(err) { UI.toast(err.message, 'error'); }
+        });
+
+        async function initSession(user, workspace) {
+            AppState.user = user; AppState.workspace = workspace;
+            AppState.data = await ApiService.data.load(workspace.id);
+            
+            document.getElementById('auth-layout').classList.add('hidden');
+            document.getElementById('app-layout').classList.remove('hidden');
+            
+            UI.updateSidebar(); UI.checkOnboarding();
+            Engine.run(); 
+            
+            if(user.role === 'superadmin') Router.navigate('superadmin'); else Router.navigate('dashboard');
+        }
+
+        window.onload = async () => {
+            lucide.createIcons();
+            
+            if(!localStorage.getItem('cf_cookies_accepted')) {
+                document.getElementById('cookie-banner').classList.remove('hidden');
+                document.getElementById('cookie-banner').classList.add('flex');
+            }
+            
+            const token = localStorage.getItem('cf_token') || sessionStorage.getItem('cf_token');
+            if(token) {
+                if(token === 'admin_global') {
+                    const u = { id: 'admin_global', wsId: 'admin_global', name: 'Admin Principal', email: 'admin@nexora.com', role: 'superadmin' };
+                    const w = { id: 'admin_global', name: 'Nexora Global Admin', plan: 'Infinito' };
+                    initSession(u, w);
+                    return;
+                }
+                const u = JSON.parse(localStorage.getItem('cf_users')||'[]').find(x=>x.id===token);
+                if(u) {
+                    let w = null;
+                    if(u.role === 'superadmin') w = { id: 'admin_global', name: 'Nexora Global Admin', plan: 'Infinito' };
+                    else w = JSON.parse(localStorage.getItem('cf_workspaces')||'[]').find(x=>x.id===u.wsId);
+                    
+                    if(w) initSession(u, w); else UI.switchAuth('login');
+                } else UI.switchAuth('login');
+            } else UI.switchAuth('login');
+        };
+    </script>
+</body>
+</html>
